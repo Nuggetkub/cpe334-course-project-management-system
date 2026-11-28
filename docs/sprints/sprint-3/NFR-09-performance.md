@@ -96,6 +96,6 @@ The seed writes to the live database, so it runs **once, by @Nuggetkub**, after 
 
 ## 6. Definition of Done
 
-- [ ] Contract approved by @Earth2509.
-- [ ] RED, then GREEN; CI and review; merged into `staging/sprint-3`.
+- [x] Contract approved by @Earth2509 (#118).
+- [x] RED, then GREEN; CI and review; merged into `staging/sprint-3` (#119 → `b0aebe3`).
 - [ ] After `v1.0.0`: the seed run and TEST-12.4p by @Nuggetkub; the report on #87; NFR-09 and AC-12.4 updated in `traceability.md`.
