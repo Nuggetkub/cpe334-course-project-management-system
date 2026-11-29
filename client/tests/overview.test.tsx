@@ -46,6 +46,7 @@ describe("F-12 supervisor overview page", () => {
     const fetchMock = open(() => overview([]), "/overview", "STUDENT");
     expect(await screen.findByRole("link", { name: "Progress" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Overview" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Download CSV" })).not.toBeInTheDocument();
     await waitFor(() => expect(where()).toBe("/")); // <Navigate> redirects in an effect, after the shell renders
     expect(overviewCalls(fetchMock)).toEqual([]);
   });
@@ -201,5 +202,68 @@ describe("F-12 supervisor overview page", () => {
     expect(where()).toBe("/overview?state=NOT_DUE&page=2");
     expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
     expect(overviewCalls(fetchMock)).toContain("/api/overview?state=NOT_DUE&page=2");
+  });
+});
+
+describe("F-13 CSV download", () => {
+  it("TEST-13.5c downloads once with applied filters (no page), blocks repeats and revokes the URL", async () => {
+    let finish!: (response: Response) => void;
+    const pending = new Promise<Response>((resolve) => { finish = resolve; });
+    const create = vi.fn(() => "blob:csv-test");
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", class extends URL {
+      static createObjectURL = create;
+      static revokeObjectURL = revoke;
+    });
+    const clicked = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clicked(this.href, this.download);
+    });
+    try {
+      const f = open((url) => url.includes("/export") ? pending : overview([row(51)], { page: 2, total: 60 }),
+        "/overview?team=2&state=MISSING&state=AWAITING&page=2");
+      await screen.findByRole("table", { name: "Supervisor overview" });
+      const button = screen.getByRole("button", { name: "Download CSV" });
+      fireEvent.click(button);
+      expect(button).toBeDisabled();
+      fireEvent.click(button);
+      expect(overviewCalls(f).filter((url) => url.includes("/export"))).toEqual([
+        "/api/overview/export?team=2&state=MISSING&state=AWAITING",
+      ]);
+      expect(create).not.toHaveBeenCalled();
+      finish(new Response("team_id\r\n2\r\n", { headers: { "Content-Type": "text/csv; charset=utf-8" } }));
+      await waitFor(() => expect(clicked).toHaveBeenCalledExactlyOnceWith("blob:csv-test", "cpms-progress.csv"));
+      await waitFor(() => expect(revoke).toHaveBeenCalledExactlyOnceWith("blob:csv-test"));
+      expect(button).toBeEnabled();
+      expect(where()).toBe("/overview?team=2&state=MISSING&state=AWAITING&page=2");
+    } finally { click.mockRestore(); }
+  });
+
+  it("TEST-13.5c reports recoverable errors, rejects non-CSV and retries with the current filters", async () => {
+    const create = vi.fn(() => "blob:csv-test");
+    vi.stubGlobal("URL", class extends URL {
+      static createObjectURL = create;
+      static revokeObjectURL = vi.fn();
+    });
+    let attempts = 0;
+    const f = open((url) => {
+      if (!url.includes("/export")) return overview([row(1)]);
+      if (++attempts === 1) return Response.json({ error: { code: "VALIDATION_ERROR", message: "Check the highlighted fields", fields: {
+        filters: "Narrow your filters to no more than 10,000 milestones.",
+      } } }, { status: 400 });
+      return Response.json({ unexpected: true });
+    }, "/overview?team=2&state=MISSING");
+    await screen.findByRole("table", { name: "Supervisor overview" });
+    fireEvent.click(screen.getByRole("button", { name: "Download CSV" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Narrow your filters");
+    expect(where()).toBe("/overview?team=2&state=MISSING");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Missing" }));
+    expect(where()).toBe("/overview?team=2");
+    fireEvent.click(screen.getByRole("button", { name: "Download CSV" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Could not download the CSV"));
+    expect(overviewCalls(f).filter((url) => url.includes("/export"))).toEqual([
+      "/api/overview/export?team=2&state=MISSING", "/api/overview/export?team=2",
+    ]);
+    expect(create).not.toHaveBeenCalled();
   });
 });

@@ -112,6 +112,11 @@ try {
   ] });
   const awaiting = await prisma.milestone.create({ data: { teamId: beta.id, createdBy: overviewSupervisor.id, title: "F12 awaiting milestone", dueAt: new Date(Date.now() + 3 * day) } });
   await prisma.submission.create({ data: { milestoneId: awaiting.id, version: 1, title: "F12 work", link: "https://example.com/f12-v1", submittedBy: student6.id, submittedAt: new Date() } });
+  const csvGradeAt = new Date();
+  await prisma.grade.create({ data: {
+    milestoneId: awaiting.id, draftScore: 71, updatedBy: overviewSupervisor.id, updatedAt: csvGradeAt,
+    releasedScore: 0, releasedBy: overviewSupervisor.id, releasedAt: csvGradeAt,
+  } });
   console.log(`[e2e] schema "${E2E_SCHEMA}" reset, migrated and seeded`);
 } finally {
   await prisma.$disconnect();
