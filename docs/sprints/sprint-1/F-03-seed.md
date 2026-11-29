@@ -6,6 +6,7 @@ Issue #8 · Owner: @Earth2509 · Reviewer: @Nuggetkub
 | --- | --- | --- | --- | --- |
 | 0.1 | 2026-11-04 | @Earth2509 | @Nuggetkub | Initial engineering contract |
 | 0.2 | 2026-11-04 | @Earth2509 | @Nuggetkub | Document sequential seed runs, safe failure diagnostics, and test levels |
+| 0.3 | 2026-11-29 | @Nuggetkub | @Earth2509 | Final UAT (Q1 in the re-test draft): one more Student, `uat.student@example.test`, starts with no team and the seed never checks or changes its membership, so UAT-07 can add and remove it without breaking the next deploy. TEST-03.1a counts updated; TEST-03.1e added |
 
 ## Scope
 
@@ -26,6 +27,7 @@ Use an additive migration: preserve existing users, hashes, sessions, and IDs. K
 
 - Default: no demo data unless `SEED_DEMO_DATA=true`. Reject invalid flag values. Enabled mode requires both `STUDENT_DEMO_PASSWORD` and `SUPERVISOR_DEMO_PASSWORD`, nonblank and no longer than 72 UTF-8 bytes. Do not trim valid passwords or print secrets.
 - Seed one synthetic offering, two teams with two students each, two supervisors with different team assignments, and one unassigned Student dedicated to smoke login. No default password is committed.
+- **UAT Student (v0.3):** also seed `uat.student@example.test` ("UAT Student", role Student, `STUDENT_DEMO_PASSWORD` as its initial password). It is created with no team. Unlike the smoke Student, the seed never checks or changes its membership: during the Final UAT (UAT-07) a Supervisor may add it to a team and remove it again, and a deploy in between must still succeed. Its role is still checked like every fixture account. The smoke Student keeps its rule: a team membership fails the seed.
 - Create records using stable keys and upserts in one transaction. A second run must preserve row counts, IDs, existing hashes and assignments; it must not reassign a student already on a different team or change the role of an existing account. Conflicts fail and roll back. Password variables are initial values, not a rotation mechanism.
 - Use F-01's `hashPassword()`; no plaintext in the DB. Production secrets are supplied by the deployment environment. The migration-and-seed command must stop if migration fails.
 - Run one seed process at a time per schema. Concurrent upserts may race on unique keys; a failed transaction rolls back and is safe to retry once the other process completes.
@@ -37,9 +39,10 @@ U = unit test; I = PostgreSQL integration test.
 
 | AC | Test | Level | Expected result |
 | --- | --- | --- | --- |
-| AC-03.1 / AS-01, NFR-12 | TEST-03.1a — migrate and seed twice in isolated PostgreSQL | I | Stable counts/IDs/hashes; two teams with separate supervision and one unassigned smoke Student. |
+| AC-03.1 / AS-01, NFR-12 | TEST-03.1a — migrate and seed twice in isolated PostgreSQL | I | Stable counts/IDs/hashes; two teams with separate supervision, one unassigned smoke Student and one unassigned UAT Student (v0.3: 8 users). |
 | AC-03.1 | TEST-03.1b — disabled, missing, blank, or oversized inputs | U/I | Disabled does not write; invalid enabled configuration fails before writes without exposing credentials. |
 | AC-03.1 | TEST-03.1c — existing fixture account has the wrong role or a conflicting membership | I | Seed fails atomically; no overwrites or partial fixtures. |
+| AC-03.1 | TEST-03.1e (v0.3) — the UAT Student is on a team, then the smoke Student is | I | Seeded with no team. With the UAT Student on a team the rerun succeeds and keeps that membership and every other row; with the smoke Student on a team the seed still fails and writes nothing. |
 | AC-03.1 / NFR-12 | TEST-03.1d — safe seed diagnostics | U | Report fixed categories and Prisma codes without raw errors or inputs. |
 | AC-03.2 / NFR-01 | TEST-03.2 — inspect hashes and sign in with seeded credentials | I | Stored values are bcrypt (cost ≥10); Student and Supervisor can sign in; returned identity/role matches. |
 | AC-03.5 / BR-04 | TEST-03.5 — insert a second membership for an existing student | I | PostgreSQL rejects the write; the first membership remains. |
