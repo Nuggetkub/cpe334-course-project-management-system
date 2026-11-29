@@ -122,7 +122,8 @@ readiness, configuration sources, and the planned deployment smoke checks.
 `STUDENT_DEMO_PASSWORD` and `SUPERVISOR_DEMO_PASSWORD` (nonblank, at most 72 UTF-8 bytes each).
 From the repository root, run `npm --prefix server run prisma:deploy-seed`.
 Use `student1@example.test` or `supervisor1@example.test` with the corresponding password.
-`smoke.student@example.test` is an unassigned Student for smoke login.
+`smoke.student@example.test` is an unassigned Student for smoke login; it must stay on no team, or the seed (and so the deploy) fails.
+`uat.student@example.test` starts on no team for team-management checks (UAT-07); the seed leaves its team alone.
 Seeding is off by default, and rerunning it does not rotate existing passwords.
 Run only one seed process at a time against a given schema. If concurrent runs race, retry after the other run finishes.
 Use only synthetic data and inject deployed passwords as secrets; never commit them.
