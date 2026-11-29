@@ -63,6 +63,8 @@ U = unit test; I = PostgreSQL integration test.
   Exit 1 at suite import. No database behavior assertions ran on this commit; this is missing-module red evidence, not a behavioral failure for individual test cases.
 - Original green at `9267e42`: `npm --prefix server test` — 5 files, 41 tests passed on PostgreSQL.
 
+- **v0.3 (UAT Student), local, 29 Nov 2026:** RED `4b1118d` (tests only): `npm test -- tests/demo-seed.test.ts` → 2 failed (TEST-03.1a counted 7 users, not 8; TEST-03.1e found no `uat.student@example.test`), 3 passed; typecheck passes. GREEN (next commit): the same file 5/5, the full server suite 394/394 (393 + TEST-03.1e), typecheck passes. CI is recorded on the PR.
+
 ## Definition of done
 
 Contract commit precedes tests and implementation. Record red/green evidence with commit SHAs. Verify migration and repeated seed on a disposable database, preserve the F-01 regression suite, and document local setup and all seed variables. Peer review into `staging/sprint-1`; Issue #8 stays open until F-03.2 is also complete.
