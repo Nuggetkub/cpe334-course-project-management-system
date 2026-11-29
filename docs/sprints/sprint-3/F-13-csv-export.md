@@ -8,6 +8,7 @@
 | --- | --- | --- | --- | --- |
 | 0.1 | 2026-11-25 | @Earth2509 | @Nuggetkub (requested with contract PR) | Proposed scope, CSV format, acceptance criteria and planned tests before code. |
 | 0.2 | 2026-11-25 | @Earth2509 | [PR #97 review](https://github.com/Nuggetkub/cpe334-course-project-management-system/pull/97#pullrequestreview-6053874847) | Align ordering with F-12, use the shared F-10 projection, use the existing validation error envelope at the export limit, and restrict the formula escape to the two user-text columns. |
+| 0.3 | 2026-11-29 | @Earth2509 | Implementation review pending | Record local RED/GREEN evidence for Final Delivery; no change to the agreed CSV or access rules. |
 
 ## 1. Feature design and API
 
@@ -55,8 +56,15 @@ Use the current F-12 applied filters, not stale form state or pagination. Use th
 
 ## 5. Definition of Done
 
-- [ ] Teammate reviews the contract before implementation; published-only export and explicit refusal above the limit are agreed in the PR #97 review.
-- [ ] For Final Delivery, reuse implemented F-12 filters/scope and F-10 grade projection; commit tests before behavior and record RED/GREEN with actual commands, commit IDs and counts. No schema changes expected.
+- [x] Teammate reviews the contract before implementation; published-only export and explicit refusal above the limit are agreed in the PR #97 review.
+- [x] For Final Delivery, reuse implemented F-12 filters/scope and F-10 grade projection; commit tests before behavior and record RED/GREEN with actual commands, commit IDs and counts. No schema changes.
 - [ ] Review into `staging/sprint-3`, then release through a reviewed PR. Verify a real deployed filtered download with synthetic data and record the release tag and check separately from CI.
 
-Drafted with OpenAI Codex assistance. All tests in this contract are planned, not executed. No export code or deployment proof is part of the D2 contract work.
+## 6. Local implementation evidence (29 November 2026, ICT)
+
+- **RED `552c2ca`** (before implementation): `npm --prefix server test -- tests/overview-export.test.ts tests/overview-export-units.test.ts tests/authz.test.ts --reporter=dot` → 11 expected failures, 122 passed. The new route returned 404 and the two typed unit stubs were unimplemented. `npm --prefix client test -- tests/overview.test.tsx` → 2 expected failures (missing Download CSV button), 12 passed.
+- **GREEN `36e1e80`**: the server feature/unit/overview tests (same server command with `tests/overview.test.ts` instead of `tests/authz.test.ts`) passed 12/12. The full suites passed with `npm --prefix server test -- --reporter=dot` on isolated PostgreSQL (393/393) and `npm --prefix client test -- --reporter=dot` (104/104). `npm --prefix server run typecheck` and both `run build` commands passed.
+- **Browser:** `9a4335f` fixes the test's team locator; the first browser attempt failed on that locator, not on the feature assertion. The full Playwright suite on `36e1e80` passed 19/19, including the real filtered file download, filename and released score of zero. The local command was `npm run e2e -- --config playwright.f13.local.config.ts --reporter=list`. The temporary config retained the standard tests and options, but pointed at separately started local API and Vite processes to avoid a Windows teardown hang. The standard project config is unchanged.
+- **Implementation:** the CSV scans bounded ordered batches in one read-only snapshot, reusing the Overview scope and row-state projection. The grade selection reads only the published score. No schema migration, deployed check or CI run is claimed by this local evidence.
+
+Drafted with OpenAI Codex assistance. The D2 submission covered the contract and planned tests only; the implementation and local results above are for Final Delivery.

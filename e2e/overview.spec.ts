@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { signIn } from "./support";
 
 // F-12 contract v0.3 TEST-12.1e: real Chromium, API and cpms_e2e database (E2E Overview Alpha and Beta).
@@ -33,4 +34,32 @@ test("TEST-12.1e Supervisor filters the overview to Missing, opens the row and c
   await expect(page.getByRole("checkbox", { name: "Missing", exact: true })).toBeChecked();
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(1).getByRole("link", { name: "F12 missing milestone" })).toBeVisible();
+});
+
+test("TEST-13.1e Supervisor downloads the filtered overview and only the published grade", async ({ page }) => {
+  await signIn(page, "overview@e2e.test");
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  const team = page.getByRole("main").getByRole("combobox");
+  await expect(team.getByRole("option", { name: "E2E Overview Beta", exact: true })).toBeAttached();
+  await team.selectOption({ label: "E2E Overview Beta" });
+  await page.getByRole("checkbox", { name: "Awaiting feedback", exact: true }).click();
+  await expect(page).toHaveURL(/team=\d+&state=AWAITING$/);
+  const table = page.getByRole("table", { name: "Supervisor overview" });
+  await expect(table.getByRole("row")).toHaveCount(2);
+  const link = table.getByRole("link", { name: "F12 awaiting milestone" });
+  const id = (await link.getAttribute("href"))?.split("/").at(-1);
+
+  const button = page.getByRole("button", { name: "Download CSV", exact: true });
+  await expect(button).toBeVisible();
+  const downloadPromise = page.waitForEvent("download");
+  await button.click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("cpms-progress.csv");
+  const csv = await readFile(await download.path(), "utf8");
+  const [headers, line, end] = csv.split("\r\n");
+  expect(headers).toBe("\ufeffteam_id,team_name,milestone_id,milestone_title,due_at_utc,window,submission_state,feedback_state,latest_version,grade_released,grade_score");
+  expect(line.split(",").slice(1, 4)).toEqual(["E2E Overview Beta", id, "F12 awaiting milestone"]);
+  expect(line.split(",").slice(5)).toEqual(["OPEN", "SUBMITTED", "AWAITING", "1", "true", "0"]);
+  expect(end).toBe("");
+  expect(csv.split("\r\n")).toHaveLength(3);
 });

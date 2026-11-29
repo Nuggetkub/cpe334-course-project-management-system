@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { ApiError, apiFetch } from "../api";
+import { ApiError, apiFetch, apiFetchCsv } from "../api";
 import { useAuth } from "../auth/AuthContext";
 import { formatBangkok } from "../time";
 import type { Milestone } from "./MilestonesPage";
@@ -39,6 +39,21 @@ function toQuery({ team, states, page }: Filters, withPage: boolean): string {
   return query.toString();
 }
 
+function saveCsv(blob: Blob) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "cpms-progress.csv"; // Contract filename, never derived from input.
+  try {
+    document.body.appendChild(link);
+    link.click();
+  } finally {
+    link.remove();
+    // Give the browser a turn to start reading the blob.
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+}
+
 function OverviewContent() {
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
@@ -48,6 +63,31 @@ function OverviewContent() {
   const [teamsAttempt, setTeamsAttempt] = useState(0);
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const pendingCsv = useRef<AbortController | null>(null);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  useEffect(() => () => pendingCsv.current?.abort(), []);
+
+  async function downloadCsv() {
+    if (pendingCsv.current) return;
+    const request = new AbortController();
+    pendingCsv.current = request;
+    setDownloading(true);
+    setDownloadError(null);
+    const query = toQuery({ ...filters, page: null }, false);
+    try {
+      const blob = await apiFetchCsv(`/api/overview/export${query ? "?" + query : ""}`, request.signal);
+      if (!request.signal.aborted) saveCsv(blob);
+    } catch (error) {
+      if (!request.signal.aborted) {
+        setDownloadError((error instanceof ApiError ? error.fields.filters : undefined) ?? "Could not download the CSV. Try again.");
+      }
+    } finally {
+      pendingCsv.current = null;
+      if (!request.signal.aborted) setDownloading(false);
+    }
+  }
 
   // The Team options load on their own: a failure shows beside the select with its own retry,
   // and never hides or refetches the overview rows (#114 review).
@@ -101,6 +141,10 @@ function OverviewContent() {
         </label>)}
       </fieldset>
     </form>
+    <button type="button" disabled={downloading} aria-busy={downloading} onClick={() => void downloadCsv()}>
+      Download CSV
+    </button>
+    {downloadError && <p role="alert">{downloadError}</p>}
     {load.kind === "loading" && <p role="status">Loading overview…</p>}
     {load.kind === "error" && <><p role="alert">Could not load the overview.</p>
       <button type="button" onClick={() => setAttempt((n) => n + 1)}>Retry</button></>}
