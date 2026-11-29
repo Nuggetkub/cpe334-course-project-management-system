@@ -4,8 +4,10 @@ import { E2E_PASSWORD } from "./support";
 test("TEST-01.7b student signs in, sees Student navigation, logs out and is locked out", async ({ page }) => {
   await page.goto("/login");
 
-  await expect(page.getByRole("region", { name: "Release information" }))
-    .toHaveText("Lab 5 deployment demo — release 2");
+  // CR-02: the Lab 5 release marker is gone from the Sign in page.
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Release information" })).toHaveCount(0);
+  await expect(page.getByText(/Lab 5 deployment demo/)).toHaveCount(0);
 
   await page.getByLabel("Email").fill("student@e2e.test");
   await page.getByLabel("Password").fill(E2E_PASSWORD);
