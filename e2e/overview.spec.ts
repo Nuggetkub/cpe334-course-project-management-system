@@ -39,8 +39,8 @@ test("TEST-12.1e Supervisor filters the overview to Missing, opens the row and c
 test("TEST-13.1e Supervisor downloads the filtered overview and only the published grade", async ({ page }) => {
   await signIn(page, "overview@e2e.test");
   await page.getByRole("link", { name: "Overview", exact: true }).click();
-  const team = page.getByLabel("Team", { exact: true });
-  await expect(team.getByRole("option", { name: "E2E Overview Beta" })).toBeAttached();
+  const team = page.getByRole("main").getByRole("combobox");
+  await expect(team.getByRole("option", { name: "E2E Overview Beta", exact: true })).toBeAttached();
   await team.selectOption({ label: "E2E Overview Beta" });
   await page.getByRole("checkbox", { name: "Awaiting feedback", exact: true }).click();
   await expect(page).toHaveURL(/team=\d+&state=AWAITING$/);
