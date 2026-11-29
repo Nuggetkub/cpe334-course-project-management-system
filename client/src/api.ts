@@ -24,7 +24,9 @@ export function setSessionEndedHandler(handler: (() => void) | null): void {
   onSessionEnded = handler;
 }
 
-export async function apiFetch<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+type ApiRequest = { method?: string; body?: unknown; signal?: AbortSignal };
+
+async function apiRequest(path: string, init: ApiRequest): Promise<Response> {
   const headers: Record<string, string> = {};
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -36,6 +38,7 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
       method: init.method ?? "GET",
       headers,
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      signal: init.signal,
     });
   } catch {
     throw new ApiError(0, "NETWORK", "Could not reach the server");
@@ -45,11 +48,28 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
     clearToken();
     onSessionEnded?.();
   }
+  return res;
+}
+
+function responseError(res: Response, body: { error?: { code?: string; message?: string; fields?: Record<string, string> } } | null): ApiError {
+  const error = body?.error ?? {};
+  return new ApiError(res.status, error.code ?? "UNKNOWN", error.message ?? "Request failed", error.fields);
+}
+
+export async function apiFetch<T>(path: string, init: ApiRequest = {}): Promise<T> {
+  const res = await apiRequest(path, init);
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => null);
-  if (!res.ok) {
-    const error = body?.error ?? {};
-    throw new ApiError(res.status, error.code ?? "UNKNOWN", error.message ?? "Request failed", error.fields);
-  }
+  if (!res.ok) throw responseError(res, body);
   return body as T;
+}
+
+export async function apiFetchCsv(path: string, signal: AbortSignal): Promise<Blob> {
+  const res = await apiRequest(path, { signal });
+  if (!res.ok) throw responseError(res, await res.json().catch(() => null));
+  const mime = res.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase();
+  if (res.status !== 200 || mime !== "text/csv") {
+    throw new ApiError(res.status, "UNEXPECTED_RESPONSE", "Expected a CSV response");
+  }
+  return res.blob();
 }
