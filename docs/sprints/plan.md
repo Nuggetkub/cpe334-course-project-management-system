@@ -1,6 +1,6 @@
 # Three-sprint delivery plan
 
-Version 0.11 · 2026-11-29 · F-13 done (#122); D-15 done (#121); D-16 and D-17 open. (v0.10: 2026-11-28, NFR-09 kit done (#118, #119).) (v0.9: 2026-11-27, D-14 done (#116).) (v0.8: 2026-11-27, F-12 done (#113, #114).) (v0.7: 2026-11-27, F-11 phase 2 done (#111).) (v0.6: 2026-11-27, `staging/sprint-3` created; D-09 done (#109).) (v0.5: 2026-11-26, D2 (#87): `v0.6.0` (`6464f87`) released on `main` and verified; F-11 phase 1 released.) (v0.4: 2026-11-26, `v0.5.0` released and accepted; F-11 phase 1 integrated; remaining work updated.) (v0.3: 2026-11-25, actual Sprint 2/3 ownership, release path (DEC-15) and the remaining-work plan to 13 December.) (v0.2: 2026-11-04, D1 Part D, Issue #4, PR #30 review.)
+Version 0.12 · 2026-11-30 · UAT Student account (#124) and CR-02 (#125) done; D-16 and D-17 open. (v0.11: 2026-11-29, F-13 done (#122); D-15 done (#121); D-16 and D-17 open.) (v0.10: 2026-11-28, NFR-09 kit done (#118, #119).) (v0.9: 2026-11-27, D-14 done (#116).) (v0.8: 2026-11-27, F-12 done (#113, #114).) (v0.7: 2026-11-27, F-11 phase 2 done (#111).) (v0.6: 2026-11-27, `staging/sprint-3` created; D-09 done (#109).) (v0.5: 2026-11-26, D2 (#87): `v0.6.0` (`6464f87`) released on `main` and verified; F-11 phase 1 released.) (v0.4: 2026-11-26, `v0.5.0` released and accepted; F-11 phase 1 integrated; remaining work updated.) (v0.3: 2026-11-25, actual Sprint 2/3 ownership, release path (DEC-15) and the remaining-work plan to 13 December.) (v0.2: 2026-11-04, D1 Part D, Issue #4, PR #30 review.)
 
 Scope follows the [feature catalogue](../features.md), [SRS](../srs.md) and [traceability matrix](../traceability.md). Completion outcomes are acceptance targets, not delivery claims.
 
@@ -32,7 +32,7 @@ For each feature, record the contract, test cases, implementation evidence and p
 
 ## Remaining work to 13 December
 
-Status date: 29 Nov 2026, `main` `6464f87` (`v0.6.0`), `staging/sprint-3` `ee88cb4` (after #122). Exams run 1–11 Dec, so the product work is front-loaded: Sprint 2 ships before D2, and the remaining Sprint 3 features finish in the first days of December, leaving the last days for verification, UAT re-tests, the video and the release. **The target dates are a proposal for @Earth2509 to confirm in review.**
+Status date: 30 Nov 2026, `main` `6464f87` (`v0.6.0`), `staging/sprint-3` `b134d08` (after #124, #125 and #123). Exams run 1–11 Dec, so the product work is front-loaded: Sprint 2 ships before D2, and the remaining Sprint 3 features finish in the first days of December, leaving the last days for verification, UAT re-tests, the video and the release. **The target dates are a proposal for @Earth2509 to confirm in review.**
 
 | Feature or defect | Current status | Remaining action | Owner and target |
 | --- | --- | --- | --- |
@@ -50,6 +50,8 @@ Status date: 29 Nov 2026, `main` `6464f87` (`v0.6.0`), `staging/sprint-3` `ee88c
 | F-12 overview and filters (#85) | **Done** 27 Nov: API #113 → `b654dde`, UI #114 → `793250e` (integrated; R-113, R-114) | AC-12.4 timing and the deployed check with `v1.0.0` | @Nuggetkub; review @Earth2509; done 27 Nov |
 | F-13 CSV export (#86) | **Done** 29 Nov: #122 → `ee88cb4` (integrated; R-122) | Deployed check with `v1.0.0`; UAT-13 for the re-test | @Earth2509; review @Nuggetkub; done 29 Nov |
 | D-15 `.env.example` gap (NFR-12) | **Done** 29 Nov: #121 → `a68c8f6` (integrated; R-121). Found by the 28 Nov manual TEST-SR2.1 re-run; the fix is verified by TEST-SR2.1u and CI, not by a second manual run | Reaches `main` in `v1.0.0` | @Nuggetkub; review @Earth2509; done 29 Nov |
+| UAT Student account (F-03.1 v0.3) | **Done** 29 Nov: #124 → `4fd0b48` (integrated; R-124). `uat.student@example.test` starts with no team; the seed leaves its membership alone | After the `v1.0.0` deploy, confirm it appears as available before UAT-07 | @Nuggetkub; review @Earth2509; done 29 Nov |
+| CR-02 Sign in release marker removed | **Done** 29 Nov: #125 → `ac8f333` (integrated; R-125) | Deployed check with `v1.0.0` | @Nuggetkub; review @Earth2509; done 29 Nov |
 | D-16 TEST-10.3bi (b) probe timing (test only) | **Open**: failed once, in #119's RED CI run | Make the probe wait for the `FOR UPDATE` statement without weakening the lock check; show it with repeated runs | @Nuggetkub; review @Earth2509; 4 Dec |
 | D-17 F-13 download UI (Minor) | **Open**: from the #122 review | Abort the pending download and clear the alert when the filters change, or record a decision to accept it | @Earth2509; review @Nuggetkub; 5 Dec |
 | NFR-09 performance (AC-12.4) | Kit **done** 28 Nov: contract #118, seed and timing script #119 → `b0aebe3` (R-119). Not measured yet | After `v1.0.0` is deployed: the perf seed once from Cloud Shell, then `npm run perf:nfr09` (TEST-12.4p); the report on #87 with method, revision and date | @Nuggetkub; 6 Dec |

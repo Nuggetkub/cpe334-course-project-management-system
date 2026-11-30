@@ -1,6 +1,6 @@
 # Requirements Traceability
 
-**Baseline:** [SRS v0.4](srs.md) · **Features:** [features.md](features.md) · **Changes:** [changes.md](changes.md) · **Issues:** #2, #87 · **Status date:** 2026-11-29 (released `v0.6.0` = `main` `6464f87`; Sprint 2 accepted as `v0.5.0` = `2fde19e`; `staging/sprint-3` `ee88cb4`)
+**Baseline:** [SRS v0.4](srs.md) · **Features:** [features.md](features.md) · **Changes:** [changes.md](changes.md) · **Issues:** #2, #87 · **Status date:** 2026-11-30 (released `v0.6.0` = `main` `6464f87`; Sprint 2 accepted as `v0.5.0` = `2fde19e`; `staging/sprint-3` `b134d08`)
 
 | Version | Date | Author | Reviewer | Change |
 |---|---|---|---|---|
@@ -29,6 +29,7 @@
 | 0.23 | 2026-11-27 | @Nuggetkub | @Earth2509 | D-14 integrated (#116): result set R-116; AC-08.8 adds the layout case (TEST-08.8c) and TEST-08.8e; no open gaps left in the change register |
 | 0.24 | 2026-11-28 | @Nuggetkub | @Earth2509 | NFR-09 kit integrated (#118 contract, #119 code): result set R-119; AC-12.4 and NFR-09 record the kit's tests (TEST-P.1i to P.5u); the deployed measurement is still planned |
 | 0.25 | 2026-11-29 | @Nuggetkub | @Earth2509 | F-13 integrated (#122): result set R-122; AC-13.1 to 13.5 PASS; FR-25 and BR-15 fully verified on integrated code. D-15 (#121): result set R-121; the 28 Nov manual TEST-SR2.1 re-run found D-15, and the fix is verified by the new TEST-SR2.1u and CI (no manual run after the fix). D-16 and D-17 open. Release status of F-11 phase 2, F-12 and F-13 stated as planned for `v1.0.0` (#123 review) |
+| 0.26 | 2026-11-30 | @Nuggetkub | @Earth2509 | F-03.1 v0.3 (#124): result set R-124; AC-03.1 adds TEST-03.1e. CR-02 (#125): result set R-125; AC-01.7's TEST-01.7b and the Lab 5 checks TEST-C06.1/C06.2 revised |
 
 ## ID conventions
 
@@ -64,8 +65,10 @@ A contract author may split or renumber AC, and updates this file **in the same 
 | **R-119** | PR #119 head `b5442cf` (NFR-09 seed and timing script, NFR-09 contract v0.4), integrated at staging `b0aebe3` with the same tree | CI run [46148337182](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46148337182) on `b5442cf`; local regression on `b5442cf` | Server 380/380, client 102/102 (CI; client code unchanged), both builds pass, secret scan PASS. The new TEST-P.1i, P.2i, P.3u, P.4i and P.5u pass. E2E not re-run: only the seed entry and server scripts changed, and the perf step is off unless `SEED_PERF_DATA=true` (the CI seed logs "Perf data disabled"). The review-fix RED run [46147874408](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46147874408) also had a TEST-10.3bi (b) timing failure in the F-10 grade-lock test, which #119 doesn't touch; it passed before and after |
 | **R-121** | PR #121 head `ae5071c` (D-15: `.env.example` and TEST-SR2.1u), integrated at staging `a68c8f6` with the same tree | CI run [46170605522](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46170605522) on `ae5071c`; local server run on `ae5071c` | Server 382/382 (CI and local), client 102/102 (CI), typecheck and both builds pass, secret scan PASS. E2E not re-run: only `server/.env.example` and a server test changed |
 | **R-122** | PR #122 head `e9c07e9` (F-13 CSV export, by @Earth2509), integrated at staging `ee88cb4` with the same tree | CI run [46239764500](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46239764500) on `e9c07e9`; local regression by @Earth2509 on `36e1e80` (the same code; `e9c07e9` changes the F-13 contract's evidence section only) | Server 393/393, client 104/104 (CI and local), both builds pass, secret scan PASS, E2E 19/19 (local, including TEST-13.1e). RED `552c2ca` ran locally only (11 server and 2 client failures); CI ran on the PR head. Review probe (local, not committed): 1,200 milestones over 2 teams, read in 3 database batches, exported in the same order as all F-12 pages |
+| **R-124** | PR #124 head `cf731f5` (F-03.1 v0.3: the UAT Student account), integrated at staging `4fd0b48` with the same tree | CI run [46266075112](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46266075112) on `cf731f5`; local server run | Server 394/394 (CI and local), client 104/104 (CI), typecheck and Docker build pass, secret scan PASS. RED `4b1118d` (CI [46265483509](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46265483509)) failed at the test level: TEST-03.1a and 03.1e, 392 passed. E2E not re-run: only the demo seed, its test, `README.md` and the deploy summary changed |
+| **R-125** | PR #125 head `9d76c72` (CR-02; GREEN `48d4b31` updated with staging after #124), integrated at staging `ac8f333` with the same tree | CI run [46284835255](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46284835255) on `9d76c72`; GREEN CI [46266077723](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46266077723) on `48d4b31`; local client run and Playwright on `48d4b31` | Server 394/394, client 104/104 (CI), typecheck and Docker build pass, secret scan PASS; locally client 104/104 and `e2e/auth.spec.ts` 2/2 (full E2E not re-run: only the Sign in page and its tests changed). RED `45a278c` (CI [46265488755](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46265488755)) failed at the test level: TEST-C06.1 and C06.2, 102 passed |
 
-No test in these sets was skipped. Two failures are disclosed: R-101 (flaky TEST-05.1e sign-in wait, D-11, passed on rerun; fixed by #102, R-102) and R-119 (a TEST-10.3bi (b) timing failure in a RED run, D-16, open). R-S2 holds the feature-level results. R-100 is the run that executed the registry with every Sprint 2 protected route (before F-11); R-S4 is the first run with the F-11 route `GET /api/teams/:teamId/progress` in it; R-113 adds the F-12 route `GET /api/overview`, and R-122 adds the F-13 route `GET /api/overview/export`, so R-122 covers the full registry for everything integrated. R-S3 is the accepted Sprint 2 release: the full regression on the release commit plus the deployed checks; D5-xx IDs refer to those checks. R-S5 is the D2 candidate `v0.6.0` in the same way; D6-xx IDs refer to its deployed checks.
+No test in these sets was skipped. Two failures are disclosed: R-101 (flaky TEST-05.1e sign-in wait, D-11, passed on rerun; fixed by #102, R-102) and R-119 (a TEST-10.3bi (b) timing failure in a RED run, D-16, open). R-S2 holds the feature-level results. R-100 is the run that executed the registry with every Sprint 2 protected route (before F-11); R-S4 is the first run with the F-11 route `GET /api/teams/:teamId/progress` in it; R-113 adds the F-12 route `GET /api/overview`, and R-122 adds the F-13 route `GET /api/overview/export`, so R-122 covers the full registry for everything integrated; R-124 and R-125 ran the same registry later. R-S3 is the accepted Sprint 2 release: the full regression on the release commit plus the deployed checks; D5-xx IDs refer to those checks. R-S5 is the D2 candidate `v0.6.0` in the same way; D6-xx IDs refer to its deployed checks.
 
 ## Sprint 1 acceptance criteria
 
@@ -79,7 +82,7 @@ All Sprint 1 AC are implemented and released (`v0.3.0`, accepted by StudyTrack U
 | AC-01.4 | After `POST /api/auth/logout`, the same token → 401 | FR-02, NFR-04 | Yes | PASS R-S1, R-S2, R-S3 |
 | AC-01.5 | A session is rejected after 8 h (expiry computed at login); the 8 h is fixed in code, not configurable | NFR-04 | Yes | PASS R-S1, R-S2, R-S3 |
 | AC-01.6 | Stored password is a bcrypt hash (cost ≥ 10); passwords over 72 UTF-8 bytes are refused, never truncated; no response contains a `password`/`passwordHash` field | NFR-01 | Yes | PASS R-S1, R-S2, R-S3 |
-| AC-01.7 | After login the UI shows Student or Supervisor navigation; logout returns to the login page | FR-04 | Yes | PASS R-S1, R-S2, R-S3 |
+| AC-01.7 | After login the UI shows Student or Supervisor navigation; logout returns to the login page | FR-04 | Yes | PASS R-S1, R-S2, R-S3. TEST-01.7b revised by CR-02 (no release marker on Sign in): PASS R-125 |
 | AC-01.8 | The Login form shows field-level messages for a missing or malformed email and a missing password, without sending the request; on a 401 it shows one generic message ("Email or password is incorrect") that is the same for wrong password and unknown email | FR-01, NFR-10 | Yes | PASS R-S1, R-S2, R-S3 |
 | AC-01.9 | When login fails on the server (5xx or network error), the Login form shows a visible error, keeps the email, clears the password and lets the user retry | FR-01, NFR-10 | Yes | PASS R-S1, R-S2, R-S3 |
 | AC-01.10 | When a signed-in user's session expires or is revoked during use, the next API request's 401 returns them to the login page with "Your session has expired. Please sign in again." and the token is cleared; no page shows its own error for it. A late 401 for a token that is no longer the current one (signed in again, or logged out) changes nothing | FR-03, NFR-04, NFR-10 | Yes | PASS R-S1, R-S2, R-S3 |
@@ -88,7 +91,7 @@ All Sprint 1 AC are implemented and released (`v0.3.0`, accepted by StudyTrack U
 | AC-02.3 | A Supervisor reading or acting on an unassigned team's records → 404, identical to a nonexistent record; every assigned supervisor passes | BR-02, NFR-03 | Yes | PASS R-S1, R-S2, R-S3 |
 | AC-02.4 | A Student reading another team's records, or a Student with no team → 404, identical to a nonexistent record, no data | BR-03, BR-04, NFR-03 | Yes | PASS R-S1, R-S2, R-S3 |
 | AC-02.5 | Malformed or out-of-range IDs → 404 (never 500); checks run in the order 401 → 403 → 404 → 400, including malformed JSON bodies | NFR-03, NFR-05 | Yes | PASS R-S1, R-S2, R-S3 |
-| AC-03.1 | **[F-03.1]** `npm run prisma:seed` creates demo supervisors, students and teams; a second run creates no duplicates; passwords come from env | AS-01, NFR-12 | Yes | PASS R-S1, R-S2, R-S3 |
+| AC-03.1 | **[F-03.1]** `npm run prisma:seed` creates demo supervisors, students and teams; a second run creates no duplicates; passwords come from env | AS-01, NFR-12 | Yes | PASS R-S1, R-S2, R-S3. F-03.1 v0.3 (UAT Student, TEST-03.1a counts 8 users, new TEST-03.1e): PASS R-124 |
 | AC-03.2 | **[F-03.1]** Seeded users' `password_hash` values are bcrypt hashes | NFR-01 | Yes | PASS R-S1, R-S2, R-S3 |
 | AC-03.3 | **[F-03.2]** A Student sees their team name, members and assigned supervisors | FR-05 | Yes | PASS R-S1, R-S2, R-S3 |
 | AC-03.4 | **[F-03.2]** An unassigned Student sees "You are not assigned to a team yet"; team-scoped requests → 404 | FR-05, BR-04 | Yes | PASS R-S1, R-S2, R-S3 |
@@ -187,7 +190,7 @@ Columns follow D2 Part D: requirement → feature or responsibility → sprint �
 | FR-01 | F-01 | 1 | AC-01.1, 01.2, 01.8, 01.9 | TEST-01.1, 01.2a–d, 01.8a/b, 01.9 | `auth.test.ts`, `auth-units.test.ts`; `auth.test.tsx`; `auth.spec.ts` | PASS R-S1, R-S2, R-S3 |
 | FR-02 | F-01 | 1 | AC-01.4 | TEST-01.4, 01.4b | `auth.test.ts` | PASS R-S1, R-S2, R-S3 |
 | FR-03 | F-01 | 1 | AC-01.3, 01.10 | TEST-01.3, 01.10a–c | `auth.test.ts`; `auth.test.tsx`, `api.test.ts` | PASS R-S1, R-S2, R-S3 |
-| FR-04 | F-01 | 1 | AC-01.7 | TEST-01.7a/b | `auth.test.tsx`; `auth.spec.ts` | PASS R-S1, R-S2, R-S3 |
+| FR-04 | F-01 | 1 | AC-01.7 | TEST-01.7a/b | `auth.test.tsx`; `auth.spec.ts` | PASS R-S1, R-S2, R-S3; TEST-01.7b (CR-02) PASS R-125 |
 | FR-05 | F-03.2 | 1 | AC-03.3, 03.4 | TEST-03.3, 03.3c, 03.4, 03.4c | `team-views.test.ts`; `team-views.test.tsx` | PASS R-S1, R-S2, R-S3 |
 | FR-06 | F-03.2 | 1 | AC-03.6, 03.7 | TEST-03.6, 03.6c, 03.7, 03.7c | `team-views.test.ts`; `team-views.test.tsx` | PASS R-S1, R-S2, R-S3 |
 | FR-07 | F-07 | 2 | AC-07.1–07.3, 07.6 | TEST-07.1u/i/e, 07.2i/bi, 07.3i, 07.6c | `team-management(-units).test.ts`; `team-management.test.tsx`; `team-management.spec.ts` | PASS R-S2, R-S3; deployed D5-12 (team created, empty roster, Student search and picker; no Student added) |
@@ -250,7 +253,7 @@ Columns follow D2 Part D: requirement → feature or responsibility → sprint �
 
 ## Coverage
 
-**Fully verified** means every AC of the requirement has run and passed on integrated code (R-S1 to R-S5, R-111, R-113, R-114, R-121, R-122). **Partly verified** means some of its verification passed and some is still in a PR, missing or planned; the row says which part.
+**Fully verified** means every AC of the requirement has run and passed on integrated code (R-S1 to R-S5, R-111, R-113, R-114, R-121, R-122, R-124, R-125). **Partly verified** means some of its verification passed and some is still in a PR, missing or planned; the row says which part.
 
 | Set | Total | Fully verified | Partly verified | Planned | Retired |
 |---|---|---|---|---|---|
@@ -298,6 +301,8 @@ Every baseline FR, BR and NFR still maps to a feature or system responsibility a
 | 2026-11-27 | The Manage milestone panel stacks each label above its field (D-14) | F-08 contract v0.5 (#116) | AC-08.8 layout PASS R-116; TEST-08.8e added |
 | 2026-11-28 | NFR-09 measurement kit: opt-in perf seed that aborts on any conflicting row in one transaction; timing script with workload checks, raw times in JSON and a truncated display | NFR-09 contract v0.1 to v0.4 (#118, #119 reviews) | Kit tests PASS R-119; AC-12.4 still planned |
 | 2026-11-28 | `.env.example` must list every variable the code reads, including names read by a computed key; checked by TEST-SR2.1u | D-15 (#121 and its review) | TEST-SR2.1u PASS R-121 (AC-SR2.1) |
+| 2026-11-29 | F-03.1 v0.3: the seed also creates `uat.student@example.test` with no team and never checks or changes its membership afterwards; the smoke Student keeps its no-team rule | Final UAT open question Q1 (#124) | AC-03.1: TEST-03.1a counts 8 users; TEST-03.1e added; PASS R-124 |
+| 2026-11-29 | CR-02: the Lab 5 release marker (Issue #21) is removed from the Sign in page before `v1.0.0` | Final UAT open question Q3 (#125) | AC-01.7: TEST-01.7b checks that no marker is shown, PASS R-125. TEST-C06.1 and C06.2 (the Lab 5 Issue #21 checks; not traced to an SRS requirement) revised before the code: no marker, sign-in unchanged |
 | 2026-11-25 | A grade release names the confirmed draft (`expectedScore`; 409 `GRADE_DRAFT_CHANGED`) | F-10 contract v0.5, PR #101 review | AC-10.3, AC-10.5; TEST-10.3di added, TEST-10.3bi (a) changed |
 
 Later changes are added here with the PR that approved them.
