@@ -1,11 +1,11 @@
 # CPMS Final UAT re-test cases: Sprint 2 and 3 journeys
 
-Product Team: Section 6, "ไม่ไหวแล้วพี่จ๋า": 67070501046 นายสิทธิเจตน์ จันทรเตมีย์ (@Nuggetkub), 67070501069 นายภัทรภณ กิจจานุกิจ (@Earth2509)
-UAT Team: StudyTrack (Theme 8, https://github.com/auto4496/studytrack): 67070501070 นายภาณุวิชญ์ บุตรชารี (@auto4496), 67070501068 นายพิชญ์ชัย ชัดช่วงโชติ (@Datakung)
+Product Team: Section 6, "ไม่ไหวแล้วพี่จ๋า" (@Nuggetkub, @Earth2509)
+UAT Team: StudyTrack (Theme 8, https://github.com/auto4496/studytrack; @auto4496, @Datakung)
 
 | Version | Date | Author | Reviewer | Change |
 | --- | --- | --- | --- | --- |
-| 0.1 | 2026-12-02 | @Nuggetkub | @Earth2509 | Re-test cases UAT-07 to UAT-14 for agreement with the UAT partner (drafted 28 Nov; UAT-13 added 2 Dec after F-13 was integrated, #122). Q1, Q3, Q4 and Q5 settled; Q2 (session date and time) open |
+| 0.1 | 2026-12-02 | @Nuggetkub | @Earth2509 | Re-test cases UAT-07 to UAT-14 for agreement with the UAT partner (drafted 28 Nov; UAT-13 added 2 Dec after F-13 was integrated, #122). Q1, Q3, Q4 and Q5 settled; Q2 (session time) open. #130 review: fixtures created by T − 25 h; UAT-08, 09 and 10 steps match the UI; results in a separate "StudyTrack testing CPMS" file; no student IDs |
 
 Status: **for agreement with the UAT partner** after @Earth2509's review. Planned session: Fri 4 Dec, on `v1.0.0` (see the [plan](../plan.md#remaining-work-to-13-december)). The format follows the Sprint 1 plan ([`docs/labs/lab06/uat-cases.md`](../../labs/lab06/uat-cases.md)): the same accounts, the same `UAT-ST-<case ID>` title prefix, and "record what you see, not what is expected".
 
@@ -18,11 +18,11 @@ Status: **for agreement with the UAT partner** after @Earth2509's review. Planne
 | Not in scope | Deleting milestones, teams or submissions (BR-14: no delete); notifications; admin or course management; performance (NFR-09 is measured separately, TEST-12.4p) |
 | Accounts | As in Sprint 1 (SUP-A, SUP-B, STU-A1, STU-A2, STU-B1, STU-B2), plus **STU-UAT** = `uat.student@example.test`, a Student with no team for UAT-07 (Q1). STU-UAT uses the Student password. The passwords are sent privately again |
 | Data | Earlier UAT and check data stays. Leave milestones you didn't create alone. Nothing can be deleted, so a rerun uses a new suffix (`-r2`) |
-| Preparation by us | **The day before the session**, @Nuggetkub creates one milestone per prepared case (see §2). New milestones must be due at least 24 hours ahead, so a past-due milestone can't be created on the day |
+| Preparation by us | @Nuggetkub creates one milestone per prepared case (see §2) **by T − 25 h**, preferably earlier. BR-05 needs a new milestone's due date to be at least 24 hours after it is created, and the due date is T − 1 h, so creating at T − 24 h would be rejected |
 
 ## 2. Preparation (by the Product Team, before the session)
 
-Create these in **Demo Team A** as SUP-A, at least 24 hours before the session starts (T = session start, ICT):
+Create these in **Demo Team A** as SUP-A **by T − 25 h** (T = session start, ICT), preferably earlier to leave a buffer. The same rule applies if the session moves:
 
 | Milestone | Due | Late window end | Used by |
 | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ We record the IDs and send them with the handoff. The cases don't depend on anyt
   1. As SUP-A, create `UAT-ST-08 Design` due in 3 days at 18:00. Open it. → **Manage milestone** shows each label above its field (D-14).
   2. Change the title to `UAT-ST-08 Design v2` and the description, then **Save changes**. → "Milestone updated." with the new values.
   3. Try to move the due date one day **earlier**. → It is refused with a message; the old due date stays. Then move it one day **later**. → Saved.
-  4. Set a late window end one day after the due date and save. → Saved, and the window end is shown. Select **Remove late window**. → It's gone.
+  4. Set a late window end one day after the due date and save. → Saved, and the window end is shown. Select **Remove late window**, then **Save changes**. → "Milestone updated." and no late window is shown. Reload the page. → Still no late window.
   5. Select **Close milestone** and confirm "Close this milestone? Students can no longer submit." → "Milestone closed." / "This milestone is closed."
   6. As STU-A1, open it. → "This milestone is closed." and no submit form. There is no delete action anywhere (BR-14).
 
@@ -59,7 +59,7 @@ We record the IDs and send them with the handoff. The cases don't depend on anyt
 - **Roles:** STU-A1, STU-A2, SUP-A
 - **Precondition:** `UAT-PREP-09 Late report` (§2): past due, late window still open.
 - **Steps and expected results:**
-  1. As STU-A1, open it. → "The deadline has passed." and "Submissions now are marked Late." The form says **Submit work**.
+  1. As STU-A1, open it. → "Submissions now are marked Late." The form says **Submit work**.
   2. Submit title `UAT-ST-09 v1`, link `https://example.com/uat-09-v1`. → Version 1 is shown and marked **Late**; the team status is Late.
   3. As SUP-A, add feedback `UAT-09 feedback on v1`. → "Feedback added." on version 1.
   4. As STU-A2, open it. → The form now says **Submit a new version**. Submit `UAT-ST-09 v2`, `https://example.com/uat-09-v2`. → Version 2 is the latest, marked Late. Under **Earlier versions**, version 1 is listed with its feedback.
@@ -73,7 +73,7 @@ We record the IDs and send them with the handoff. The cases don't depend on anyt
   1. As SUP-A, under **Grade**, enter `101`, then **Save draft**. → "Enter a whole number from 0 to 100." Nothing is saved.
   2. Enter `70`, then **Save draft**. → "Draft saved." The grade shows "Not released yet".
   3. As STU-A1, open the milestone. → No score is shown ("Not released yet").
-  4. As SUP-A, select **Release grade**. → "Grade released." As STU-A1 → **70** is shown.
+  4. As SUP-A, select **Release grade** and accept the confirmation ("Release 70 / 100 to the team? Students will see this score."). → "Grade released." and "Published: 70 / 100". As STU-A1 → **70** is shown. Check this before step 5: UAT-13 depends on the published 70.
   5. As SUP-A, save a new draft `85` without releasing. As STU-A1 → still **70** (the new draft stays private).
   6. As SUP-B, open the milestone URL directly. → "Milestone not found." No grade is visible.
 
@@ -115,7 +115,7 @@ We record the IDs and send them with the handoff. The cases don't depend on anyt
 ## 4. Open questions to settle before the handoff
 
 - **Q1: An account for UAT-07.** The only unassigned Student is `smoke.student@example.test`. The deploy's smoke test uses it, and the demo seed refuses to run while it is on a team, so the next deploy would fail. Options: (a) UAT-07 uses it and **must** end by removing it, and we check before any deploy; (b) we add a dedicated unassigned UAT Student to the demo seed before `v1.0.0` (a small reviewed change). **Chosen: (b)**, `uat.student@example.test`, in #124 (F-03.1 contract v0.3); the seed leaves its team alone, so UAT-07 can't break a deploy.
-- **Q2: The session date and T.** **Date: Fri 4 Dec, afternoon**, as StudyTrack asked for the earliest possible re-test; `v1.0.0` is released on 3 Dec. T (13:00–18:00) to be confirmed by StudyTrack by 3 Dec, 09:00; §2 is prepared at least 24 h before T. If the release slips, the session moves to 9 or 10 Dec (the Product Team is on an exam break from 5 to 8 Dec). A UAT finding is fixed on 9 Dec and re-tested by StudyTrack on 9 or 10 Dec. **T open.**
+- **Q2: The session date and T.** **Date: Fri 4 Dec, afternoon**, as StudyTrack asked for the earliest possible re-test; `v1.0.0` is released on 3 Dec. T (13:00–18:00) to be confirmed by StudyTrack by 3 Dec, 09:00; §2 is prepared by T − 25 h (by 3 Dec, 12:00 for T = 13:00). If the release slips, the session moves to 9 or 10 Dec (the Product Team is on an exam break from 5 to 8 Dec). A UAT finding is fixed on 9 Dec and re-tested by StudyTrack on 9 or 10 Dec. **T open.**
 - **Q3: The login page label** "Lab 5 deployment demo — release 2" was on the Sign in page (a Lab 5 deploy-proof marker, pinned by `deploy-proof.test.tsx` and `e2e/auth.spec.ts`). On `v1.0.0` it may confuse UAT. **Chosen: remove it** (CR-02, #125, integrated at `ac8f333`); the deployed check comes with `v1.0.0`.
 - **Q4: UAT-13.** **Written** 2 Dec by @Nuggetkub from the integrated F-13 (#122) and its contract, for @Earth2509 (the F-13 owner) to check against the UI.
-- **Q5: Results format.** **Chosen:** the same results file as Sprint 1 ([`docs/labs/lab06/uat-results.md`](../../labs/lab06/uat-results.md)), with a new "Final re-test" section added at the session, in the same format (`ST-UAT-<case>-<attempt>`, what was seen, evidence, verdict).
+- **Q5: Results format.** **Chosen:** a separate file, [`uat-retest-results.md`](uat-retest-results.md), titled **StudyTrack testing CPMS**. `docs/labs/lab06/uat-results.md` records the other direction (CPMS testing StudyTrack), so the two are kept apart. Each record names the tester, the target release, commit and Cloud Run revision, and the case ID.
