@@ -1,6 +1,6 @@
 # Requirements Traceability
 
-**Baseline:** [SRS v0.4](srs.md) · **Features:** [features.md](features.md) · **Changes:** [changes.md](changes.md) · **Issues:** #2, #87 · **Status date:** 2026-12-02 (released `v0.6.0` = `main` `6464f87`; Sprint 2 accepted as `v0.5.0` = `2fde19e`; `staging/sprint-3` `9789a80`)
+**Baseline:** [SRS v0.4](srs.md) · **Features:** [features.md](features.md) · **Changes:** [changes.md](changes.md) · **Issues:** #2, #87 · **Status date:** 2026-12-02 (released `v0.6.0` = `main` `6464f87`; Sprint 2 accepted as `v0.5.0` = `2fde19e`; `staging/sprint-3` `1d2c64d`)
 
 | Version | Date | Author | Reviewer | Change |
 |---|---|---|---|---|
@@ -31,6 +31,7 @@
 | 0.25 | 2026-11-29 | @Nuggetkub | @Earth2509 | F-13 integrated (#122): result set R-122; AC-13.1 to 13.5 PASS; FR-25 and BR-15 fully verified on integrated code. D-15 (#121): result set R-121; the 28 Nov manual TEST-SR2.1 re-run found D-15, and the fix is verified by the new TEST-SR2.1u and CI (no manual run after the fix). D-16 and D-17 open. Release status of F-11 phase 2, F-12 and F-13 stated as planned for `v1.0.0` (#123 review) |
 | 0.26 | 2026-11-30 | @Nuggetkub | @Earth2509 | F-03.1 v0.3 (#124): result set R-124; AC-03.1 adds TEST-03.1e. CR-02 (#125): result set R-125; AC-01.7's TEST-01.7b and the Lab 5 checks TEST-C06.1/C06.2 revised |
 | 0.27 | 2026-12-02 | @Nuggetkub | @Earth2509 | D-16 (#128): result set R-128; TEST-10.3bi's probe revised (test only); AC-10.3, FR-20, FR-21 and BR-15 cite R-128. CI and local evidence kept apart |
+| 0.28 | 2026-12-02 | @Nuggetkub | @Earth2509 | D-17 (#131): result set R-131; AC-13.5 adds the new TEST-13.5c case and D-17 is resolved; FR-25 cites R-131. No open gaps left in the change register |
 
 ## ID conventions
 
@@ -69,6 +70,7 @@ A contract author may split or renumber AC, and updates this file **in the same 
 | **R-124** | PR #124 head `cf731f5` (F-03.1 v0.3: the UAT Student account), integrated at staging `4fd0b48` with the same tree | CI run [46266075112](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46266075112) on `cf731f5`; local server run | Server 394/394 (CI and local), client 104/104 (CI), typecheck and Docker build pass, secret scan PASS. RED `4b1118d` (CI [46265483509](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46265483509)) failed at the test level: TEST-03.1a and 03.1e, 392 passed. E2E not re-run: only the demo seed, its test, `README.md` and the deploy summary changed |
 | **R-125** | PR #125 head `9d76c72` (CR-02; GREEN `48d4b31` updated with staging after #124), integrated at staging `ac8f333` with the same tree | CI run [46284835255](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46284835255) on `9d76c72`; GREEN CI [46266077723](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46266077723) on `48d4b31`; local client run and Playwright on `48d4b31` | Server 394/394, client 104/104 (CI), typecheck and Docker build pass, secret scan PASS; locally client 104/104 and `e2e/auth.spec.ts` 2/2 (full E2E not re-run: only the Sign in page and its tests changed). RED `45a278c` (CI [46265488755](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46265488755)) failed at the test level: TEST-C06.1 and C06.2, 102 passed |
 | **R-128** | PR #128 head `a5ee01b` (D-16: TEST-10.3bi probe, test only), integrated at staging `8439d42` with the same tree | CI run [46653849251](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46653849251) on `a5ee01b`; local server runs on `a5ee01b` | **CI:** server 394/394, client 104/104, typecheck and Docker build pass, secret scan PASS. **Local only:** server 394/394; `grades-concurrency.test.ts` 100/100 consecutive runs; with the production milestone lock removed, both TEST-10.3bi cases fail. E2E not re-run: only a server test changed |
+| **R-131** | PR #131 head `51ad560` (D-17: F-13 download UI, by @Earth2509), integrated at staging `1d2c64d` with the same tree | CI run [46914182122](https://github.com/Nuggetkub/cpe334-course-project-management-system/actions/runs/46914182122) on `51ad560`; local runs by @Nuggetkub | **CI:** server 394/394, client 105/105, typecheck and Docker build pass, secret scan PASS. **Local only:** RED: with the old `OverviewPage.tsx`, both TEST-13.5c cases fail; GREEN: `overview.test.tsx` 15/15. Full local regression on staging `1d2c64d` (2 Dec, 22:52–22:59 ICT): server typecheck and build OK, server 394/394, client 105/105, client build OK, Playwright 19/19, no migration drift on `cpms_test` or `cpms_e2e`. |
 
 No test in these sets was skipped. Two failures are disclosed: R-101 (flaky TEST-05.1e sign-in wait, D-11, passed on rerun; fixed by #102, R-102) and R-119 (a TEST-10.3bi (b) timing failure in a RED run, D-16; fixed by #128, R-128). R-S2 holds the feature-level results. R-100 is the run that executed the registry with every Sprint 2 protected route (before F-11); R-S4 is the first run with the F-11 route `GET /api/teams/:teamId/progress` in it; R-113 adds the F-12 route `GET /api/overview`, and R-122 adds the F-13 route `GET /api/overview/export`, so R-122 covers the full registry for everything integrated; R-124, R-125 and R-128 ran the same registry later. R-S3 is the accepted Sprint 2 release: the full regression on the release commit plus the deployed checks; D5-xx IDs refer to those checks. R-S5 is the D2 candidate `v0.6.0` in the same way; D6-xx IDs refer to its deployed checks.
 
@@ -179,7 +181,7 @@ Full wording, inputs and expected results are in each contract. Sprint 2 is **ac
 | AC-13.2 | Only published grades; 0 kept | FR-25, BR-15, DEC-06 | TEST-13.2i → `overview-export.test.ts`; TEST-13.1e (a published 0) | Yes | PASS R-122. Integrated; deployed check planned on the Final release |
 | AC-13.3 | Errors as F-12; header-only empty CSV; oversized → 400 | BR-02, NFR-03, NFR-05, DEC-10 | TEST-13.3i → `overview-export.test.ts`; TEST-13.3u → `overview-export-units.test.ts`; TEST-02.1 registry entry | Yes | PASS R-122. Integrated; deployed check planned on the Final release |
 | AC-13.4 | Thai, quoting and formula-safe text | FR-25 | TEST-13.4u → `overview-export-units.test.ts`; HTTP format case in `overview-export.test.ts` | Yes | PASS R-122. Integrated; deployed check planned on the Final release |
-| AC-13.5 | Download keeps filters on failure; no Student control | FR-25, NFR-10 | TEST-13.5c → `client/tests/overview.test.tsx`; TEST-13.1e | Yes | PASS R-122. Integrated. D-17 (Minor, open): a filter change while a download is pending, and an alert that stays after the filters change. Deployed check planned on the Final release |
+| AC-13.5 | Download keeps filters on failure; no Student control | FR-25, NFR-10 | TEST-13.5c → `client/tests/overview.test.tsx`; TEST-13.1e | Yes | PASS R-122, R-131 (D-17 fixed: a filter change aborts a pending download and clears its alert). Integrated; deployed check planned on the Final release |
 
 ## Matrix
 
@@ -213,7 +215,7 @@ Columns follow D2 Part D: requirement → feature or responsibility → sprint �
 | FR-22 | F-11 | 3 | AC-11.1, 11.2, 11.5, 11.6 (phase 1); AC-11.3 (phase 2) | TEST-11.1i/e, 11.2u/i, 11.5i, 11.6c/e; 11.3u/i | `progress(-units).test.ts`; `progress.test.tsx`; `progress.spec.ts` | **Fully verified** on integrated code: phase 1 PASS R-94, R-S4, R-S5, deployed D6-01 to D6-05 (`v0.6.0`); phase 2 (AC-11.3) PASS R-111, integrated on `staging/sprint-3` (`8bb3f3c`). Phase 2 is planned for `v1.0.0`, with deployment verification pending |
 | FR-23 | F-12 | 3 | AC-12.1 | TEST-12.1u/i/e | `overview(-units).test.ts`; `overview.spec.ts` | **Fully verified** on integrated code: PASS R-113, R-114 (`staging/sprint-3` `793250e`). Integrated on `staging/sprint-3`; planned for `v1.0.0`, with deployment verification pending |
 | FR-24 | F-12 | 3 | AC-12.2, 12.5 | TEST-12.2i, 12.5c, 12.1e | `overview.test.ts`; `overview.test.tsx`; `overview.spec.ts` | **Fully verified** on integrated code: PASS R-113, R-114. Integrated on `staging/sprint-3`; planned for `v1.0.0`, with deployment verification pending |
-| FR-25 | F-13 | 3 | AC-13.1–13.5 | TEST-13.1i/e, 13.2i, 13.3i/u, 13.4u, 13.5c | `overview-export(-units).test.ts`; `overview.test.tsx`; `overview.spec.ts` | **Fully verified** on integrated code: PASS R-122 (`staging/sprint-3` `ee88cb4`). Integrated on `staging/sprint-3`; planned for `v1.0.0`, with deployment verification pending |
+| FR-25 | F-13 | 3 | AC-13.1–13.5 | TEST-13.1i/e, 13.2i, 13.3i/u, 13.4u, 13.5c | `overview-export(-units).test.ts`; `overview.test.tsx`; `overview.spec.ts` | **Fully verified** on integrated code: PASS R-122 (`staging/sprint-3` `ee88cb4`); AC-13.5 also R-131 (D-17, `1d2c64d`). Integrated on `staging/sprint-3`; planned for `v1.0.0`, with deployment verification pending |
 
 ### Business rules
 
@@ -255,7 +257,7 @@ Columns follow D2 Part D: requirement → feature or responsibility → sprint �
 
 ## Coverage
 
-**Fully verified** means every AC of the requirement has run and passed on integrated code (R-S1 to R-S5, R-111, R-113, R-114, R-121, R-122, R-124, R-125, R-128). **Partly verified** means some of its verification passed and some is still in a PR, missing or planned; the row says which part.
+**Fully verified** means every AC of the requirement has run and passed on integrated code (R-S1 to R-S5, R-111, R-113, R-114, R-121, R-122, R-124, R-125, R-128, R-131). **Partly verified** means some of its verification passed and some is still in a PR, missing or planned; the row says which part.
 
 | Set | Total | Fully verified | Partly verified | Planned | Retired |
 |---|---|---|---|---|---|
@@ -266,7 +268,7 @@ Columns follow D2 Part D: requirement → feature or responsibility → sprint �
 **Uncovered or partly covered at the D2 checkpoint:**
 - **Sprint 2:** none. F-07 to F-10 are released as `v0.5.0` and accepted (R-S3, deployed checks 13/13 PASS).
 - **Sprint 3:** NFR-09 (the F-12 measurement, AC-12.4) is planned; the NFR-09 kit is integrated (#119, R-119). F-12 (FR-23, FR-24) and F-13 (FR-25) are integrated (#113, #114, #122; R-113, R-114, R-122) and not released yet. F-11 phase 1 is released as `v0.6.0` and accepted (R-S5) (DEC-15); phase 2 (AC-11.3) is integrated (#111, R-111) and not released yet.
-- **Open gaps from the change register:** D-17 (F-13 download UI, Minor) is open; the [plan](sprints/plan.md#remaining-work-to-13-december) gives the owner and date. D-09 (#109), D-14 (#116), D-15 (#121) and D-16 (#128, test only) are resolved and integrated; all four reach `main` with `v1.0.0`, where D-14 also gets its deployed re-check. D-10 and D-11 are resolved.
+- **Open gaps from the change register:** none. D-09 (#109), D-14 (#116), D-15 (#121), D-16 (#128, test only) and D-17 (#131, R-131) are resolved and integrated; all five reach `main` with `v1.0.0`, where D-14 and D-17 also get their deployed re-check. D-10 and D-11 are resolved.
 - **Re-runs planned before Final:** NFR-07 persistence on each new release, the NFR-08 walkthrough and the NFR-10 SR-01 audit. The NFR-12 manual TEST-SR2.1 re-run was done on 28 Nov at `b601bb5` and found D-15; the fix is verified by TEST-SR2.1u and CI (R-121), not by a second manual run.
 
 Every baseline FR, BR and NFR still maps to a feature or system responsibility and a sprint. Not traced because they are explicitly out of scope: EX-01 to EX-07 (SRS §3.2).
