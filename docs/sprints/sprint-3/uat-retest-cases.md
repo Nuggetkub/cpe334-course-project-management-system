@@ -106,7 +106,7 @@ We record the IDs and send them with the handoff. The cases don't depend on anyt
   5. Choose Team **UAT-ST-07 Team** (from UAT-07; it has no milestones), then download. → The file has the header row only, with no data rows.
   6. As SUP-B, open **Overview** with no filters and download. → Only SUP-B's teams. No Team A row (no `UAT-PREP`, `UAT-ST-09` or `UAT-ST-13` milestones).
   7. As STU-A1, look for any **Download CSV** button. → There is none (the Student has no Overview; UAT-12 step 5).
-- **Not tested here (covered by automated tests):** the 10,000-row limit (TEST-13.3u) and the API error responses (TEST-13.3i). Changing the filters while a download is still loading is a known Minor issue (D-17); don't record it as a new finding unless the result differs from D-17.
+- **Not tested here (covered by automated tests):** the 10,000-row limit (TEST-13.3u) and the API error responses (TEST-13.3i). D-17 tracks stale CSV downloads and alerts after a filter change. If the tested release includes the fix and either symptom still occurs, record it as a regression against D-17.
 
 ### UAT-14: Sprint 1 regression (short)
 - **Covers:** the Sprint 1 journey and the forbidden-access checks on the new release
