@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App";
@@ -12,7 +12,7 @@ const row = (id: number, extra: object = {}) => ({
 });
 const overview = (rows: object[], extra: object = {}) =>
   Response.json({ rows, page: 1, pageSize: 50, total: rows.length, filters: { team: null, state: [] }, ...extra });
-type Handler = (url: string) => Response | Promise<Response>;
+type Handler = (url: string, init?: RequestInit) => Response | Promise<Response>;
 
 function Where() {
   const location = useLocation();
@@ -21,10 +21,10 @@ function Where() {
 function open(handler: Handler, path = "/overview", role: "STUDENT" | "SUPERVISOR" = "SUPERVISOR",
   teamsHandler: () => Response = () => Response.json({ teams })) {
   sessionStorage.setItem(TOKEN_KEY, "token");
-  const fetchMock = vi.fn((url: string) => {
+  const fetchMock = vi.fn((url: string, init?: RequestInit) => {
     if (url.endsWith("/api/auth/me")) return Promise.resolve(Response.json({ user: { id: 9, name: "Pim Supervisor", role } }));
     if (url.endsWith("/api/teams")) return Promise.resolve(teamsHandler());
-    return Promise.resolve(handler(url));
+    return Promise.resolve(handler(url, init));
   });
   vi.stubGlobal("fetch", fetchMock);
   render(<MemoryRouter initialEntries={[path]}><App /><Where /></MemoryRouter>);
@@ -259,11 +259,65 @@ describe("F-13 CSV download", () => {
     expect(where()).toBe("/overview?team=2&state=MISSING");
     fireEvent.click(screen.getByRole("checkbox", { name: "Missing" }));
     expect(where()).toBe("/overview?team=2");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Download CSV" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Could not download the CSV"));
     expect(overviewCalls(f).filter((url) => url.includes("/export"))).toEqual([
       "/api/overview/export?team=2&state=MISSING", "/api/overview/export?team=2",
     ]);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it("TEST-13.5c aborts stale downloads on Team/State changes without cancelling on pagination", async () => {
+    const requests: { signal: AbortSignal | null | undefined; finish: (response: Response) => void }[] = [];
+    const csv = () => new Response("team_id\r\n2\r\n", { headers: { "Content-Type": "text/csv" } });
+    const create = vi.fn(() => "blob:current-csv");
+    vi.stubGlobal("URL", class extends URL {
+      static createObjectURL = create;
+      static revokeObjectURL = vi.fn();
+    });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    try {
+      const fetchMock = open((url, init) => {
+        if (url.includes("/export")) {
+          // Deliberately let aborted requests resolve to exercise late success/error handling.
+          return new Promise<Response>((finish) => requests.push({ signal: init?.signal, finish }));
+        }
+        return overview([row(1)], { total: 60 });
+      });
+      const team = await screen.findByLabelText("Team");
+      await within(team).findByRole("option", { name: "Team A2" });
+      const button = screen.getByRole("button", { name: "Download CSV" });
+      fireEvent.click(button);
+      expect(button).toBeDisabled();
+
+      fireEvent.change(team, { target: { value: "2" } });
+      expect(requests[0].signal?.aborted).toBe(true);
+      expect(button).toBeEnabled();
+      fireEvent.click(button);
+      fireEvent.click(screen.getByRole("checkbox", { name: "Missing" }));
+      expect(requests[1].signal?.aborted).toBe(true);
+      expect(button).toBeEnabled();
+      fireEvent.click(button);
+
+      fireEvent.click(await screen.findByRole("button", { name: "Next" }));
+      expect(where()).toBe("/overview?team=2&state=MISSING&page=2");
+      expect(requests[2].signal?.aborted).toBe(false);
+      await act(async () => {
+        requests[0].finish(csv());
+        requests[1].finish(Response.json({}, { status: 500 }));
+      });
+      expect(create).not.toHaveBeenCalled();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(button).toBeDisabled();
+      fireEvent.click(button);
+      expect(overviewCalls(fetchMock).filter((url) => url.includes("/export"))).toEqual([
+        "/api/overview/export", "/api/overview/export?team=2", "/api/overview/export?team=2&state=MISSING",
+      ]);
+
+      await act(async () => requests[2].finish(csv()));
+      expect(click).toHaveBeenCalledTimes(1);
+      expect(button).toBeEnabled();
+    } finally { click.mockRestore(); }
   });
 });

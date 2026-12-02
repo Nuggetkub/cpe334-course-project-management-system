@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { ApiError, apiFetch, apiFetchCsv } from "../api";
 import { useAuth } from "../auth/AuthContext";
@@ -58,6 +58,7 @@ function OverviewContent() {
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
   const apiQuery = toQuery(filters, true);
+  const csvQuery = toQuery({ ...filters, page: null }, false);
   const [teams, setTeams] = useState<{ id: number; name: string }[]>([]);
   const [teamsFailed, setTeamsFailed] = useState(false);
   const [teamsAttempt, setTeamsAttempt] = useState(0);
@@ -67,7 +68,17 @@ function OverviewContent() {
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
-  useEffect(() => () => pendingCsv.current?.abort(), []);
+  // Tie the download and its error to the applied Team/State filters, not the page number.
+  // Cancel at commit so an old response cannot download a file after the new filters are shown.
+  useLayoutEffect(() => {
+    setDownloading(false);
+    setDownloadError(null);
+    return () => {
+      const request = pendingCsv.current;
+      pendingCsv.current = null;
+      request?.abort();
+    };
+  }, [csvQuery]);
 
   async function downloadCsv() {
     if (pendingCsv.current) return;
@@ -75,17 +86,18 @@ function OverviewContent() {
     pendingCsv.current = request;
     setDownloading(true);
     setDownloadError(null);
-    const query = toQuery({ ...filters, page: null }, false);
     try {
-      const blob = await apiFetchCsv(`/api/overview/export${query ? "?" + query : ""}`, request.signal);
+      const blob = await apiFetchCsv(`/api/overview/export${csvQuery ? "?" + csvQuery : ""}`, request.signal);
       if (!request.signal.aborted) saveCsv(blob);
     } catch (error) {
       if (!request.signal.aborted) {
         setDownloadError((error instanceof ApiError ? error.fields.filters : undefined) ?? "Could not download the CSV. Try again.");
       }
     } finally {
-      pendingCsv.current = null;
-      if (!request.signal.aborted) setDownloading(false);
+      if (pendingCsv.current === request) {
+        pendingCsv.current = null;
+        setDownloading(false);
+      }
     }
   }
 
