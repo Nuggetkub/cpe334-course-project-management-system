@@ -32,7 +32,7 @@ For each feature, record the contract, test cases, implementation evidence and p
 
 ## Remaining work to 13 December
 
-Status date: 2 Dec 2026, `main` `6464f87` (`v0.6.0`), `staging/sprint-3` `9789a80` (after #128 and #127). NFR-09, every deployed check and the UAT re-tests need `v1.0.0` deployed, so the release comes first (6 Dec) and they follow it, with 10–11 Dec left for any fix. Exams run 1–11 Dec, so the product work is front-loaded: Sprint 2 ships before D2, and the remaining Sprint 3 features finish in the first days of December, leaving the last days for verification, UAT re-tests, the video and the release. **The target dates are a proposal for @Earth2509 to confirm in review.**
+Status date: 2 Dec 2026, `main` `6464f87` (`v0.6.0`), `staging/sprint-3` `9789a80` (after #128 and #127). NFR-09, every deployed check and the UAT re-tests need `v1.0.0` deployed, so the release comes first (6 Dec) and they follow it, with 10–11 Dec left for any fix. Exams run 1–11 Dec, so the product work is front-loaded: Sprint 2 ships before D2, and the remaining Sprint 3 features finish in the first days of December, leaving the last days for verification, UAT re-tests, the video and the release. **Dates confirmed by @Earth2509 in the [#127 review](https://github.com/Nuggetkub/cpe334-course-project-management-system/pull/127#pullrequestreview-6132992863):** D-17 by 4 Dec, code freeze on 5 Dec once its conditions are met, and the `v1.0.0` release on 6 Dec. The UAT session time is still to be agreed with the partner.
 
 | Feature or defect | Current status | Remaining action | Owner and target |
 | --- | --- | --- | --- |
