@@ -1,6 +1,6 @@
 # Feature Inventory
 
-**Product:** Course Project Management System · **Baseline:** [SRS v0.4](srs.md) · **Issues:** #2, #87 · **Status date:** 2026-11-29 (released `v0.6.0` = `main` `6464f87`; Sprint 2 accepted as `v0.5.0` = `2fde19e`; `staging/sprint-3` `ee88cb4`)
+**Product:** Course Project Management System · **Baseline:** [SRS v0.4](srs.md) · **Issues:** #2, #87 · **Status date:** 2026-12-03 (released `v0.6.0` = `main` `6464f87`; Sprint 2 accepted as `v0.5.0` = `2fde19e`; `staging/sprint-3` `1d2c64d`)
 
 | Version | Date | Author | Reviewer | Change |
 |---|---|---|---|---|
@@ -11,6 +11,7 @@
 | 0.5 | 2026-11-27 | @Nuggetkub | @Earth2509 | F-11 phase 2 implemented and tested (#111) |
 | 0.6 | 2026-11-27 | @Nuggetkub | @Earth2509 | F-12 implemented and tested (#113 API, #114 UI) |
 | 0.7 | 2026-11-29 | @Nuggetkub | @Earth2509 | F-13 implemented and tested (#122) |
+| 0.8 | 2026-12-03 | @Nuggetkub | @Earth2509 | D-17 resolved on `staging/sprint-3` (#131; R-131) |
 
 Feature IDs are stable: a feature keeps its ID even if it moves sprint. Each feature has one GitHub
 Issue and a contract in `docs/sprints/sprint-N/`, reviewed and merged before any of its tests or code.
@@ -41,7 +42,7 @@ Cross-cutting qualities that no single feature owns are assigned to a named **sy
 | F-10 | Grades and release | Assigned Supervisor saves a 0–100 draft and explicitly releases the confirmed draft; Students see only the last released score; a later draft stays private until released again | FR-20, FR-21, BR-01, BR-15 | F-02, F-04, F-08 (milestone lock) | 2 | [#83](https://github.com/Nuggetkub/cpe334-course-project-management-system/issues/83) · [contract](sprints/sprint-2/F-10-grades.md) | **Accepted**: `v0.5.0` (server #98, Grade UI and the v0.5 release rule #101; D5-07, D5-08, D5-10, D5-11, deployed checks 26 Nov). Sprint 2 UAT re-test planned (8–9 Dec) |
 | F-11 | Student progress board | Per milestone: window, team status, latest version and its feedback status. **Phase 1** shows no grade; **phase 2** adds the released grade from F-10 | FR-22 | Phase 1: F-06, F-08, F-09 · phase 2: F-10 | 3 | [#84](https://github.com/Nuggetkub/cpe334-course-project-management-system/issues/84) · [contract](sprints/sprint-3/F-11-progress-board.md) | Phase 1 **Accepted**: `v0.6.0` (#94; D6-01 to D6-05, deployed checks 26 Nov). Phase 2 (AC-11.3) **Implemented and tested**: integrated on `staging/sprint-3` (#111, R-111); planned for `v1.0.0`, with deployment verification pending |
 | F-12 | Supervisor overview and filters | All supervised teams × milestones: submission state (late / submitted / missing / not due) and feedback state; filter by team and state | FR-23, FR-24, NFR-09 | F-06, F-08, F-09 | 3 | [#85](https://github.com/Nuggetkub/cpe334-course-project-management-system/issues/85) · [contract](sprints/sprint-3/F-12-supervisor-overview.md) | **Implemented and tested**: integrated on `staging/sprint-3` (#113, #114; R-113, R-114); planned for `v1.0.0`, with deployment verification pending; AC-12.4 (NFR-09) is measured on that release |
-| F-13 | CSV export | Download a CSV of the F-12 rows for the current filters, with published grades only | FR-25 | F-12, F-10 | 3 | [#86](https://github.com/Nuggetkub/cpe334-course-project-management-system/issues/86) · [contract](sprints/sprint-3/F-13-csv-export.md) | **Implemented and tested**: integrated on `staging/sprint-3` (#122; R-122); planned for `v1.0.0`, with deployment verification pending. D-17 (Minor, download UI) open |
+| F-13 | CSV export | Download a CSV of the F-12 rows for the current filters, with published grades only | FR-25 | F-12, F-10 | 3 | [#86](https://github.com/Nuggetkub/cpe334-course-project-management-system/issues/86) · [contract](sprints/sprint-3/F-13-csv-export.md) | **Implemented and tested**: integrated on `staging/sprint-3` (#122; R-122); planned for `v1.0.0`, with deployment verification pending. D-17 (Minor, download UI) resolved on `staging/sprint-3` (#131; R-131), with deployment verification pending |
 
 ## System responsibilities
 
