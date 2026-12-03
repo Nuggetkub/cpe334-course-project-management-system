@@ -7,8 +7,9 @@ UAT Team: StudyTrack (Theme 8, https://github.com/auto4496/studytrack; @auto4496
 | --- | --- | --- | --- | --- |
 | 0.1 | 2026-12-02 | @Nuggetkub | @Earth2509 | Re-test cases UAT-07 to UAT-14 for agreement with the UAT partner (drafted 28 Nov; UAT-13 added 2 Dec after F-13 was integrated, #122). Q1, Q3, Q4 and Q5 settled; Q2 (session time) open. #130 review: fixtures created by T − 25 h; UAT-08, 09 and 10 steps match the UI; results in a separate "StudyTrack testing CPMS" file; no student IDs |
 | 0.2 | 2026-12-03 | @Nuggetkub | @Earth2509 | #132 review: UAT-13 is a general CSV export check; D-17's two behaviours are covered by TEST-13.5c, not by these steps |
+| 0.3 | 2026-12-03 | @Nuggetkub | @Earth2509 | #134 review: Q2 settled as a split session; part 1 run on 3 Dec, part 2 scheduled for 4 Dec, 20:00 ICT |
 
-Status: **for agreement with the UAT partner** after @Earth2509's review. Planned session: Fri 4 Dec, on `v1.0.0` (see the [plan](../plan.md#remaining-work-to-13-december)). The format follows the Sprint 1 plan ([`docs/labs/lab06/uat-cases.md`](../../labs/lab06/uat-cases.md)): the same accounts, the same `UAT-ST-<case ID>` title prefix, and "record what you see, not what is expected".
+Status: **for agreement with the UAT partner** after @Earth2509's review. Session on `v1.0.0`, split (Q2): part 1 run Thu 3 Dec; part 2 scheduled Fri 4 Dec, 20:00 ICT (see the [plan](../plan.md#remaining-work-to-13-december)). The format follows the Sprint 1 plan ([`docs/labs/lab06/uat-cases.md`](../../labs/lab06/uat-cases.md)): the same accounts, the same `UAT-ST-<case ID>` title prefix, and "record what you see, not what is expected".
 
 ## 1. Handoff changes from Sprint 1
 
@@ -116,7 +117,10 @@ We record the IDs and send them with the handoff. The cases don't depend on anyt
 ## 4. Open questions to settle before the handoff
 
 - **Q1: An account for UAT-07.** The only unassigned Student is `smoke.student@example.test`. The deploy's smoke test uses it, and the demo seed refuses to run while it is on a team, so the next deploy would fail. Options: (a) UAT-07 uses it and **must** end by removing it, and we check before any deploy; (b) we add a dedicated unassigned UAT Student to the demo seed before `v1.0.0` (a small reviewed change). **Chosen: (b)**, `uat.student@example.test`, in #124 (F-03.1 contract v0.3); the seed leaves its team alone, so UAT-07 can't break a deploy.
-- **Q2: The session date and T.** **Date: Fri 4 Dec, afternoon**, as StudyTrack asked for the earliest possible re-test; `v1.0.0` is released on 3 Dec. T (13:00–18:00) to be confirmed by StudyTrack by 3 Dec, 09:00; §2 is prepared by T − 25 h (by 3 Dec, 12:00 for T = 13:00). If the release slips, the session moves to 9 or 10 Dec (the Product Team is on an exam break from 5 to 8 Dec). A UAT finding is fixed on 9 Dec and re-tested by StudyTrack on 9 or 10 Dec. **T open.**
+- **Q2: The session date and T.** **Settled 3 Dec: a split session.** `v1.0.0` was released on 3 Dec. StudyTrack asked to start as early as possible, but UAT-09 to UAT-13 need the §2 prep milestones to be past due, so:
+  - **Part 1, run:** Thu 3 Dec, about 18:40–19:21 ICT: UAT-07, UAT-08, UAT-14 (they need no prep milestones). Results in [uat-retest-results.md](uat-retest-results.md).
+  - **Part 2, scheduled (not yet run):** Fri 4 Dec, from **20:00 ICT (T)**: UAT-09 → 10 → 11 → 12 → 13. §2 was prepared on 3 Dec before 18:40 ICT (more than T − 25 h), due 4 Dec, 19:00 ICT (T − 1 h).
+  - A UAT finding is fixed on 9 Dec and re-tested by StudyTrack on 9 or 10 Dec (the Product Team is on an exam break from 5 to 8 Dec).
 - **Q3: The login page label** "Lab 5 deployment demo — release 2" was on the Sign in page (a Lab 5 deploy-proof marker, pinned by `deploy-proof.test.tsx` and `e2e/auth.spec.ts`). On `v1.0.0` it may confuse UAT. **Chosen: remove it** (CR-02, #125, integrated at `ac8f333`); the deployed check comes with `v1.0.0`.
 - **Q4: UAT-13.** **Written** 2 Dec by @Nuggetkub from the integrated F-13 (#122) and its contract, for @Earth2509 (the F-13 owner) to check against the UI.
 - **Q5: Results format.** **Chosen:** a separate file, [`uat-retest-results.md`](uat-retest-results.md), titled **StudyTrack testing CPMS**. `docs/labs/lab06/uat-results.md` records the other direction (CPMS testing StudyTrack), so the two are kept apart. Each record names the tester, the target release, commit and Cloud Run revision, and the case ID.
