@@ -1,5 +1,13 @@
 # Issue #21 — Visible deployment change contract
 
+> **CR-02 (29 Nov 2026, before `v1.0.0`): the marker is removed.** It was a Lab 5 proof that a
+> new release reached Cloud Run. On the Final release it reads as leftover test text and would
+> confuse the UAT partner. `/api/health` `commit` already identifies the running release. The
+> `Release information` region is deleted from the Sign in page; nothing else on the page changes.
+> `TEST-C06.1` and `TEST-C06.2` are revised, before the code change, to check that no marker is
+> shown and that sign-in is unchanged; `TEST-01.7b` (browser) checks the same. This record below
+> stays as the Lab 5 evidence (release-21).
+
 ## Scope and acceptance
 
 Base: reviewed main `297dafe` (release PR #54). Target: `staging/sprint-1`,

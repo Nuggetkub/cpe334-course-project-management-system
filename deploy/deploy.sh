@@ -430,7 +430,7 @@ printf '%s\n' "Service URL    : ${SERVICE_URL}"
 printf '%s\n' "Health Check   : ${SERVICE_URL}/api/health"
 printf '%s\n' "Readiness Check: ${SERVICE_URL}/api/ready"
 if [ "$SEED_DEMO_DATA" = "true" ]; then
-  printf '%s\n' "Demo Students  : student1..4@example.test, smoke.student@example.test"
+  printf '%s\n' "Demo Students  : student1..4@example.test, smoke.student@example.test, uat.student@example.test"
   printf '%s\n' "                 password in Secret Manager: ${SECRET_STUDENT_PASS} (not printed)."
   printf '%s\n' "Demo Supervisor: supervisor1..2@example.test"
   printf '%s\n' "                 password in Secret Manager: ${SECRET_SUPERVISOR_PASS} (not printed)."

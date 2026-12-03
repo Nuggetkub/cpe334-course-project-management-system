@@ -59,11 +59,15 @@ async function withHeldMilestone<T>(id: number, hold: (tx: Prisma.TransactionCli
         const result = await contender;
         throw new Error("The grade write completed without waiting on the milestone lock", { cause: result.ok ? undefined : result.error });
       }
-      const blockers = await prisma().$queryRaw<{ query: string }[]>`
+      const blockedBy = () => prisma().$queryRaw<{ query: string }[]>`
         SELECT query FROM pg_stat_activity
         WHERE datname = current_database() AND ${pid}::int = ANY(pg_blocking_pids(pg_stat_activity.pid))
       `;
-      if (blockers.length > 0) {
+      if ((await blockedBy()).length > 0) {
+        // D-16: the view's activity snapshot is taken before pg_blocking_pids() runs, so a writer that has only
+        // just started waiting can still show its previous statement. The holder keeps its lock until `release()`,
+        // so the writer is still waiting; a second probe takes a new snapshot and reports the statement that waits.
+        const blockers = await blockedBy();
         // A Grade-row UPDATE can block even when the required milestone lock is absent.
         // Require PostgreSQL to identify the waiting statement as the milestone lock itself.
         expect(blockers.map(({ query }) => query)).toEqual([expect.stringMatching(/\bFROM\s+"?milestones"?\s+WHERE\b[\s\S]*\bFOR UPDATE\b/i)]);

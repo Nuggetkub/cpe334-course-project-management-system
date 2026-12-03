@@ -44,14 +44,17 @@ export async function seedDemo(db: PrismaClient, env: NodeJS.ProcessEnv = proces
   const config = readSeedConfig(env);
   if (!config) return false;
 
-  const fixtures: Array<{ email: string; name: string; role: Role; team: number | null }> = [
+  // team: an index into the demo teams; "none" = must stay unassigned (smoke login);
+  // "unmanaged" = created unassigned, then left alone (F-03.1 v0.3: the Final UAT's team-management Student).
+  const fixtures: Array<{ email: string; name: string; role: Role; team: number | "none" | "unmanaged" }> = [
     ...[1, 2, 3, 4].map((n) => ({
       email: `student${n}@example.test`, name: `Demo Student ${n}`, role: "STUDENT" as const, team: n <= 2 ? 0 : 1,
     })),
     ...[1, 2].map((n) => ({
       email: `supervisor${n}@example.test`, name: `Demo Supervisor ${n}`, role: "SUPERVISOR" as const, team: n - 1,
     })),
-    { email: "smoke.student@example.test", name: "Smoke Test Student", role: "STUDENT", team: null },
+    { email: "smoke.student@example.test", name: "Smoke Test Student", role: "STUDENT", team: "none" },
+    { email: "uat.student@example.test", name: "UAT Student", role: "STUDENT", team: "unmanaged" },
   ];
   // Separate salt per account; don't hold a database transaction during hashing.
   const accounts = await Promise.all(fixtures.map(async ({ team, ...identity }) => ({
@@ -76,7 +79,8 @@ export async function seedDemo(db: PrismaClient, env: NodeJS.ProcessEnv = proces
     for (const { identity, team } of accounts) {
       const user = await tx.user.upsert({ where: { email: identity.email }, create: identity, update: {} });
       if (user.role !== identity.role) throw new SeedError("Demo account role conflict.");
-      if (team === null) {
+      if (team === "unmanaged") continue;
+      if (team === "none") {
         if (await tx.teamMember.findUnique({ where: { studentId: user.id } })) {
           throw new SeedError("Smoke Student must have no team membership.");
         }
