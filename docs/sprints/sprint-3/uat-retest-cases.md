@@ -6,6 +6,7 @@ UAT Team: StudyTrack (Theme 8, https://github.com/auto4496/studytrack; @auto4496
 | Version | Date | Author | Reviewer | Change |
 | --- | --- | --- | --- | --- |
 | 0.1 | 2026-12-02 | @Nuggetkub | @Earth2509 | Re-test cases UAT-07 to UAT-14 for agreement with the UAT partner (drafted 28 Nov; UAT-13 added 2 Dec after F-13 was integrated, #122). Q1, Q3, Q4 and Q5 settled; Q2 (session time) open. #130 review: fixtures created by T − 25 h; UAT-08, 09 and 10 steps match the UI; results in a separate "StudyTrack testing CPMS" file; no student IDs |
+| 0.2 | 2026-12-03 | @Nuggetkub | @Earth2509 | #132 review: UAT-13 is a general CSV export check; D-17's two behaviours are covered by TEST-13.5c, not by these steps |
 
 Status: **for agreement with the UAT partner** after @Earth2509's review. Planned session: Fri 4 Dec, on `v1.0.0` (see the [plan](../plan.md#remaining-work-to-13-december)). The format follows the Sprint 1 plan ([`docs/labs/lab06/uat-cases.md`](../../labs/lab06/uat-cases.md)): the same accounts, the same `UAT-ST-<case ID>` title prefix, and "record what you see, not what is expected".
 
@@ -106,7 +107,7 @@ We record the IDs and send them with the handoff. The cases don't depend on anyt
   5. Choose Team **UAT-ST-07 Team** (from UAT-07; it has no milestones), then download. → The file has the header row only, with no data rows.
   6. As SUP-B, open **Overview** with no filters and download. → Only SUP-B's teams. No Team A row (no `UAT-PREP`, `UAT-ST-09` or `UAT-ST-13` milestones).
   7. As STU-A1, look for any **Download CSV** button. → There is none (the Student has no Overview; UAT-12 step 5).
-- **Not tested here (covered by automated tests):** the 10,000-row limit (TEST-13.3u) and the API error responses (TEST-13.3i). D-17 tracks stale CSV downloads and alerts after a filter change. If the tested release includes the fix and either symptom still occurs, record it as a regression against D-17.
+- **Not tested here (covered by automated tests):** the 10,000-row limit (TEST-13.3u) and the API error responses (TEST-13.3i). D-17's two behaviours (changing Team or State while an export is pending cancels it, and changing a filter clears the export alert) are verified by TEST-13.5c (R-131), not by these steps: a pending export can't be held open on demand on the deployed app, and the alert needs more than 10,000 milestones. If you do see an old-filter file or a stale alert after changing a filter, record it as a regression against D-17.
 
 ### UAT-14: Sprint 1 regression (short)
 - **Covers:** the Sprint 1 journey and the forbidden-access checks on the new release
