@@ -10,5 +10,7 @@ export default defineConfig({
     globals: true,
     setupFiles: "./tests/setup.ts",
     include: ["tests/**/*.test.{ts,tsx}"],
+    // D-18: tests mock same-origin "/api/..." requests, so never inherit the dev VITE_API_URL from client/.env.
+    env: { VITE_API_URL: "" },
   },
 });
