@@ -1,12 +1,12 @@
 # System-level software design specification
 
-Version 0.7 · 2026-11-26 · D2 (#87): `v0.6.0` (`6464f87`) on `main`, F-01 to F-10 and F-11 phase 1 released; F-11 phase 2, F-12 and F-13 are approved designs not yet built. (v0.6: 2026-11-26, `v0.5.0` released; F-11 phase 1 integrated on staging `107b82a`.) (v0.5: 2026-11-25, D2 Part D, staging `4f56155` and PR #94.) (v0.4: 2026-11-24, Lab 7 CR-01, #73; v0.3: 2026-11-04, D1 Part C, Issue #3, PR #30 re-review.)
+Version 0.8 · 2026-12-10 · Final: `v1.0.0` (`c8bc768`, revision `cpms-00011-v5m`) on `main`; F-01 to F-13 released, including F-11 phase 2, F-12 and F-13, with the CI secret scan (D-09) and the NFR-09 perf seed. (v0.7: 2026-11-26, D2 (#87): `v0.6.0` released; F-11 phase 2, F-12 and F-13 were approved designs.) (v0.6: 2026-11-26, `v0.5.0` released; F-11 phase 1 integrated on staging `107b82a`.) (v0.5: 2026-11-25, D2 Part D, staging `4f56155` and PR #94.) (v0.4: 2026-11-24, Lab 7 CR-01, #73; v0.3: 2026-11-04, D1 Part C, Issue #3, PR #30 re-review.)
 
 This document describes the system design. The [SRS](srs.md) defines required behavior, the [decision log](decisions.md) records design decisions, the [traceability matrix](traceability.md) maps requirements to verification and the [change register](changes.md) lists findings since Sprint 1. Feature contracts specify concrete endpoints and tests.
 
-**What is built (26 Nov 2026):**
-- **Released on `main`** (`v0.6.0`, `6464f87`, deployed revision `cpms-00010-6vv`): F-01 to F-10, CR-01 and F-11 phase 1. Sprint 2 was accepted as `v0.5.0` (`2fde19e`).
-- **Design only** (contracts approved): F-11 phase 2, F-12, F-13. Their rows below say "planned".
+**What is built (10 Dec 2026):**
+- **Released on `main`** (`v1.0.0`, `c8bc768`, deployed revision `cpms-00011-v5m`): F-01 to F-13, CR-01 and CR-02. Sprint 1 was accepted as `v0.3.0`, Sprint 2 as `v0.5.0` (`2fde19e`), and F-11 phase 1 was released in `v0.6.0` (`6464f87`).
+- **Planned after the Final submission:** CR-03 UI polish (#135) as `v1.1.0`. It changes presentation only, not this design.
 
 ## Architecture and enforcement
 
@@ -44,7 +44,7 @@ For nested records, resolve the owning team and apply the same ownership check a
 
 ### Major fields
 
-Rows mirror [the Prisma schema](../server/prisma/schema.prisma) and its nine migrations, using database column names. All nine migrations, including the Grade table, are deployed with `v0.5.0`.
+Rows mirror [the Prisma schema](../server/prisma/schema.prisma) and its nine migrations, using database column names. All nine migrations, including the Grade table, are deployed with `v0.5.0`; `v0.6.0` and `v1.0.0` add none.
 
 | Entity | Fields and key constraints |
 | --- | --- |
@@ -75,7 +75,7 @@ erDiagram
   USER ||--o{ FEEDBACK : authors
 ```
 
-Use reviewed Prisma migrations in order. Deployment runs `prisma migrate deploy` in the `cpms-migrate` job, never schema push or reset. Sprint 2 migrations are additive (nullable or defaulted columns), so `v0.4.0` stays a safe rollback target. The opt-in demo seed uses environment-supplied passwords, can be repeated without duplicating fixtures, and runs one invocation per schema at a time. See [F-03.1](sprints/sprint-1/F-03-seed.md).
+Use reviewed Prisma migrations in order. Deployment runs `prisma migrate deploy` in the `cpms-migrate` job, never schema push or reset. Sprint 2 migrations are additive (nullable or defaulted columns), so `v0.4.0` stays a safe rollback target. The opt-in demo seed uses environment-supplied passwords, can be repeated without duplicating fixtures, and runs one invocation per schema at a time. See [F-03.1](sprints/sprint-1/F-03-seed.md). A separate opt-in **perf seed** (`SEED_PERF_DATA=true` with `PERF_DEMO_PASSWORD`) adds the NFR-09 workload: a Perf Supervisor, 20 Perf Students and teams, 200 milestones, 200 submissions and 60 feedback entries. It checks every reserved row first and writes in one transaction, aborting on any conflict ([NFR-09 contract](sprints/sprint-3/NFR-09-performance.md)).
 
 ### Concurrency
 
@@ -85,7 +85,8 @@ Use reviewed Prisma migrations in order. Deployment runs `prisma migrate deploy`
 | Submission | Locks the milestone, then the submitter's membership row; decides closed → deadline → version `max + 1` (Late in the late window). A collision on (`milestone_id`, `version`) is retried in a fresh transaction up to 3 times, then 409 `SUBMISSION_CONFLICT`; any other error is passed on | F-08, F-09, F-07 |
 | Member removal | Locks the membership row only, checks for authored work, then deletes. **Lock order is milestone → membership** everywhere, so these writes can't deadlock | F-07 |
 | Grade save and release | Lock the milestone row, re-check the Supervisor's assignment, then upsert the draft, or publish it only if it still equals the confirmed `expectedScore` (otherwise 409 `GRADE_DRAFT_CHANGED`). A repeat release of an unchanged score keeps the original record | F-10 |
-| Paged lists | One RepeatableRead snapshot for a page and its count. The F-11 board also reads its team (scoped) and validates the page inside the snapshot | F-04, F-11 |
+| Paged lists | One RepeatableRead snapshot for a page and its count. The F-11 board also reads its team (scoped) and validates the page inside the snapshot. F-12 checks the team filter and reads the scoped, ordered milestones in one RepeatableRead snapshot; row states, filters, count, and pagination are computed in memory from that snapshot after the transaction | F-04, F-11, F-12 |
+| CSV export | Reuses the F-12 scope, filters, order and row states, and scans bounded ordered batches in one RepeatableRead snapshot, computing row states and filtering each batch inside it. It fetches at most 10,001 matches and refuses more than 10,000 rows with 400 rather than truncating | F-13 |
 
 Race tests force the overlap in two different ways:
 - **F-08** (`milestones-concurrency.test.ts`): after warming several pool connections, a helper holds the milestone lock for a fixed **1,500 ms** while the competing edit or submission starts. The test then checks that the competitor's result reflects the holder's committed change. It's time-based and doesn't ask PostgreSQL who is blocked (changes.md D-01).
@@ -96,7 +97,7 @@ The F-07, F-08 and F-10 race tests were each checked to fail when the production
 
 ## API, identity and permissions
 
-API routes live under `/api` and return JSON, except intentional no-content responses and the planned CSV export. Failures use `{ "error": { "code": "...", "message": "..." } }`, with field messages for validation. They never expose SQL, stack traces or raw internal errors. For protected requests the order is authentication (401) → role (403) → ownership (404) → body or query validation (400) → business rule (409). Cross-team access gets the same 404 as a missing record (DEC-10).
+API routes live under `/api` and return JSON, except intentional no-content responses and the CSV export (F-13). Failures use `{ "error": { "code": "...", "message": "..." } }`, with field messages for validation. They never expose SQL, stack traces or raw internal errors. For protected requests the order is authentication (401) → role (403) → ownership (404) → body or query validation (400) → business rule (409). Cross-team access gets the same 404 as a missing record (DEC-10).
 
 - Use camelCase JSON keys, positive integer IDs and ISO 8601 UTC timestamps. Convert deadlines to Asia/Bangkok for display.
 - Use 200 for reads, 201 for creation and 204 for no-content operations.
@@ -114,9 +115,10 @@ API routes live under `/api` and return JSON, except intentional no-content resp
 | `POST /api/milestones/:milestoneId/submissions` | Student | F-05, F-09 | Released |
 | `GET /api/milestones/:milestoneId/submission` (latest), `GET …/submissions` (history) | Team | F-05, F-09 | Released |
 | `GET` / `POST /api/submissions/:submissionId/feedback` | Team (read), Supervisor (write) | F-06 | Released |
-| `GET /api/teams/:teamId/progress` | Team | F-11 | Released (phase 1, `v0.6.0`) |
+| `GET /api/teams/:teamId/progress` | Team | F-11 | Released (phase 1 `v0.6.0`; phase 2 with the released grade, `v1.0.0`) |
 | `GET`, `PUT /api/milestones/:milestoneId/grade`, `POST …/grade/release` (`{expectedScore}` from F-10 v0.5) | Team (read), Supervisor (write) | F-10 | Released |
-| `GET /api/overview`, `GET /api/overview/export` | Supervisor | F-12, F-13 | Planned |
+| `GET /api/overview?team=&state=&page=` | Supervisor | F-12 | Released (`v1.0.0`) |
+| `GET /api/overview/export?team=&state=` (CSV) | Supervisor | F-13 | Released (`v1.0.0`) |
 
 | Operation | Student | Supervisor |
 | --- | --- | --- |
@@ -124,8 +126,8 @@ API routes live under `/api` and return JSON, except intentional no-content resp
 | Team view | Own roster; no team → 404 and the FR-05 empty state | Assigned teams; create teams and manage their members (F-07) |
 | Milestones | Read own team's, with window and team status | Read, create, edit, extend, set a late window and close for assigned teams (F-04, F-08) |
 | Submissions | Submit versions for own team while the window accepts work; read the history | Read assigned teams' versions; no submission writes |
-| Feedback and grades | Read own team's feedback per version; the released grade only (API built, UI planned) | Write feedback on any version; save and release grades (API built, UI planned) |
-| Progress and reporting | Own progress board (F-11) | Overview, filters and CSV for assigned teams (planned) |
+| Feedback and grades | Read own team's feedback per version; the released grade only | Write feedback on any version; save a draft grade and release the confirmed one |
+| Progress and reporting | Own progress board with the released grade (F-11); no Overview (redirected home; the API returns 403) | Overview with team and state filters, and the CSV export, for assigned teams only (F-12, F-13) |
 
 `POST /api/auth/login` verifies bcrypt (work factor at least 10; default 12) and returns an opaque token and public user data. Passwords longer than 72 bytes are rejected, never truncated. Unknown email and wrong password return the same 401. The browser keeps the token in sessionStorage and sends it as Bearer; PostgreSQL stores only its SHA-256 hash. Sessions expire after a fixed eight hours, and logout revokes the presented session. Tokens and passwords are never logged. See [authentication](sprints/sprint-1/F-01-auth.md) and [authorization](sprints/sprint-1/F-02-authz.md).
 
@@ -138,17 +140,19 @@ API routes live under `/api` and return JSON, except intentional no-content resp
 | Team management (F-07) | Supervisors create a team, open a roster, search and page through eligible students and confirm removals. Recoverable errors keep inputs; authors stay in the roster. |
 | Milestones (F-04) | List with window and team status, pagination, and the Supervisor create form with field errors. |
 | Milestone page (F-05, F-06, F-08, F-09) | Latest version, Earlier versions with their own feedback, "Submit a new version" while the window accepts work (with a Late notice), Supervisor edit/extend/late window/close with confirmation. |
-| Progress (F-11, Student) | Table per milestone: due (ICT), window, team status, latest version with a Late badge, feedback status. Stacked rows on narrow screens; no horizontal scrolling. No grade column in phase 1. |
-| Grades (F-10); overview and export (**planned**) | Grade section on the milestone page: Students see Not released or the score; Supervisors save a draft and release the confirmed one. Supervisor Overview with filters kept in the URL (F-12) and Download CSV (F-13) are planned. |
+| Progress (F-11, Student) | Table per milestone: due (ICT), window, team status, latest version with a Late badge, feedback status. Stacked rows on narrow screens; no horizontal scrolling. Phase 2 adds the released grade or "Not released", never a draft. |
+| Grades (F-10) | Grade section on the milestone page: Students see Not released or the score; Supervisors save a draft and release the confirmed one. |
+| Overview (F-12, Supervisor) | One row per milestone across the supervised teams: team, milestone, due, window, submission state (Late / Submitted / Missing / Not due) and feedback state. Team select and state checkboxes, kept in the URL (`/overview?team=&state=&page=`); a filter change returns to page 1. Loading, empty, error with Retry, pagination; an older response never replaces the current filters' rows. |
+| CSV export (F-13, Supervisor) | "Download CSV" on the Overview exports the current filters. UTF-8 with BOM, CRLF, quoted cells, a `'` prefix on formula-like team names and titles, published grades only. The button is disabled while the file loads; a filter change aborts a pending download and clears its alert (D-17). Errors keep the filters. |
 
 ## Configuration and delivery
 
-`DATABASE_URL` is required server-side; `PORT`, `HOST`, `CLIENT_ORIGINS`, `NODE_ENV`, `CLIENT_DIST_DIR` and `BCRYPT_COST` control runtime configuration. `SEED_DEMO_DATA`, `STUDENT_DEMO_PASSWORD` and `SUPERVISOR_DEMO_PASSWORD` are for opt-in demo seeding; `TEST_DATABASE_URL` is for a disposable test database. See the [environment example](../server/.env.example). Never commit `.env` or put secrets in Vite variables.
+`DATABASE_URL` is required server-side; `PORT`, `HOST`, `CLIENT_ORIGINS`, `NODE_ENV`, `CLIENT_DIST_DIR` and `BCRYPT_COST` control runtime configuration. `SEED_DEMO_DATA`, `STUDENT_DEMO_PASSWORD` and `SUPERVISOR_DEMO_PASSWORD` are for opt-in demo seeding; `SEED_PERF_DATA` and `PERF_DEMO_PASSWORD` for the opt-in perf seed; `PERF_BASE_URL`, `PERF_EMAIL` and `PERF_COLD` for the NFR-09 timing script (`npm run perf:nfr09`); `TEST_DATABASE_URL` and `E2E_DATABASE_URL` are for disposable test databases. See the [environment example](../server/.env.example). Never commit `.env` or put secrets in Vite variables.
 
 **Delivery (in place since Lab 5):**
-1. **Pull request:** `test-and-docker` runs on every PR into `main` or `staging/**` and is required by the `protect-main` ruleset (1 approval, up-to-date branch).
+1. **Pull request:** `test-and-docker` runs on every PR into `main` or `staging/**` and is required by the `protect-main` ruleset (1 approval, up-to-date branch). Its first step is the gitleaks secret scan of the full Git history (D-09, NFR-12); then the server and client suites and the Docker build.
 2. **Merge to `main`:** `deploy.yml` builds one Docker image, pushes it to Artifact Registry, runs the `cpms-migrate` job (`prisma migrate deploy`), deploys a new revision of the Cloud Run service `cpms` and smoke-tests `/api/health` (which reports the commit) and `/api/ready`.
 3. **Credentials:** GitHub Actions authenticates with Workload Identity Federation (no service-account keys). Secret Manager supplies database credentials and demo passwords only to the job that needs them.
-4. **Rollback:** the previous revision is kept. Traffic can return to it when the database is compatible; Sprint 2 migrations are additive.
+4. **Rollback:** the previous revision is kept. Traffic can return to it when the database is compatible; Sprint 2 migrations are additive and `v1.0.0` adds none, so `cpms-00010-6vv` (`v0.6.0`) is a safe rollback target.
 
 **Branches:** feature branches merge into `staging/sprint-N`, and each release is a reviewed PR from staging to `main` with a tag (DEC-11). For D2, F-11 phase 1 also goes through `staging/sprint-2` (DEC-15). Playwright runs locally against an isolated `cpms_e2e` schema; it isn't part of CI.
