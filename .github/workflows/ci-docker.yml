@@ -85,7 +85,8 @@ jobs:
         run: |
           npm ci
           mkdir -p ../artifacts/ci
-          npm test -- --reporter=default --reporter=json --outputFile=../artifacts/ci/client-tests.json
+          # D-18: set the dev API base so TEST-SR2.2u proves the Vitest override (the build below is unchanged).
+          VITE_API_URL=http://localhost:3000 npm test -- --reporter=default --reporter=json --outputFile=../artifacts/ci/client-tests.json
           npm run build
 
       - name: Build unified production image
