@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-10 11:26 ICT",
+  "baseUrl": "https://cpms-2ww7lkzxja-as.a.run.app",
+  "commit": "c8bc768b69c110ca9a6043f2a8ae42728be87164",
+  "cold": {
+    "ms": 2951.4610669999997,
+    "state": "idle"
+  },
+  "checks": {
+    "passed": true
+  },
+  "endpoints": [
+    {
+      "id": "E1",
+      "path": "/api/teams/5/milestones",
+      "n": 50,
+      "min": 40.43052399999942,
+      "median": 49.03124349999962,
+      "p95": 62.41141600000083,
+      "max": 82.62812999999915,
+      "verdict": "PASS"
+    },
+    {
+      "id": "E2",
+      "path": "/api/milestones/32/submissions",
+      "n": 50,
+      "min": 32.533996000000116,
+      "median": 38.471442499999284,
+      "p95": 51.42717100000118,
+      "max": 57.27019999999902,
+      "verdict": "PASS"
+    },
+    {
+      "id": "E3",
+      "path": "/api/overview",
+      "n": 50,
+      "min": 51.9098840000006,
+      "median": 60.339113,
+      "p95": 275.4252659999984,
+      "max": 285.03199999999924,
+      "verdict": "PASS"
+    }
+  ],
+  "overall": "PASS"
+}
