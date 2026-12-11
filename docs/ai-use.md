@@ -1,6 +1,6 @@
 # AI-Use Declaration
 
-Both students used AI coding assistants. Every AI-produced change went through the same gate as any other change: a contract first, tests run locally against disposable schemas, and a PR approved by the other student. Test results quoted in this project come from commands actually run, not from an assistant's claim.
+Both students used AI coding assistants. AI-assisted changes integrated into staging followed the team's review process: a contract first, tests run locally against disposable schemas, and review by the other student. The exceptions are recorded in contributions.md: #69 (the Lab 6 controlled-defect build) and #143, the co-authored D-19 patch, which was reviewed and tested but neither approved nor merged. Test results quoted in this project come from commands actually run, not from an assistant's claim.
 
 | Date | Tool | Task assisted | Verified by |
 |---|---|---|---|
