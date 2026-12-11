@@ -25,7 +25,7 @@ Sprint 1, up to release `v0.1.0` (`d8bbb4d`). Each PR was approved by the studen
 
 ## Labs 5–7, Sprint 2 and Sprint 3
 
-7 November to 11 December, up to release `v1.0.0` (`c8bc768`) and the staging fixes after it. Up to #142 (11 Dec) there are 100 merged PRs in total, 80 by @Nuggetkub and 20 by @Earth2509. @Earth2509 gave 79 approvals and @Nuggetkub 20, and nobody approved their own PR. #69 (the Lab 6 controlled-defect exercise build) was merged without its own approval; its commit came in through #71, which @Earth2509 approved. The PR count is uneven because @Nuggetkub wrote most of the documentation and register PRs, while @Earth2509 owned features, the CI and deploy workflow, and reviewed almost every PR.
+7 November to 11 December, up to release `v1.0.0` (`c8bc768`) and the staging fixes after it. Up to #142 (11 Dec) there are 100 merged PRs in total, 80 by @Nuggetkub and 20 by @Earth2509. @Earth2509 gave 79 approvals and @Nuggetkub 20, and nobody approved their own PR. #69 (the Lab 6 controlled-defect exercise build) was merged without its own approval; its commit came in through #71, which @Earth2509 approved. #143 (D-19, open) is co-authored: @Nuggetkub opened it with @Earth2509's patch. @Earth2509 reviewed it and agreed the fix is sound, but did not approve it, because the DoD says authors never approve their own work; @Nuggetkub verified it independently (RED on `d92844f`, GREEN on `2b45e7e`). It is not merged before 13 Dec and is not counted as an independently approved PR. The PR count is uneven because @Nuggetkub wrote most of the documentation and register PRs, while @Earth2509 owned features, the CI and deploy workflow, and reviewed almost every PR.
 
 | Date | Item (Issue/PR/doc) | @Nuggetkub | @Earth2509 |
 |---|---|---|---|
@@ -51,5 +51,5 @@ Sprint 1, up to release `v0.1.0` (`d8bbb4d`). Each PR was approved by the studen
 | 2026-12-10 | PR #136 CR-03 record (#135); #137, #138 deployed checks, DF-07, API-01 to API-04, NFR-09 measurement | Author; ran DF-07, the API checks and the perf seed and timing | Raised CR-03; reviewer (approved; narrowed the #137 evidence) |
 | 2026-12-10 | PR #140 sync of `v1.0.0` into `staging/sprint-3` | Reviewer (approved, merged) | Author |
 | 2026-12-10 | PR #141 SDS v0.8 | Author | Reviewer (approved and merged; corrected the F-12 snapshot wording) |
-| 2026-12-10 to 11 | SR-01 audit on `v1.0.0`; NFR-08 walkthroughs, the D-18 and D-19 diagnosis and the D-19 patch | Fixed D-18 (#142); opened #143 with the D-19 patch | Author of the audit, walkthroughs, diagnosis and patch; reviewer of #142 (asked for the CI guard) |
+| 2026-12-10 to 11 | SR-01 audit on `v1.0.0`; NFR-08 walkthroughs, the D-18 and D-19 diagnosis and the D-19 patch | Fixed D-18 (#142); opened #143 with the D-19 patch and verified it (co-authored; not merged) | Author of the audit, walkthroughs, diagnosis and patch; reviewer of #142 (asked for the CI guard) |
 | 2026-11-25 to 12-11 | Issue #87 D2 and Final evidence; D2 and Final PDFs | Author | Reviewer |
