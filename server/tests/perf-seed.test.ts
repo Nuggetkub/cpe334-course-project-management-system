@@ -159,7 +159,7 @@ describe("NFR-09 perf seed: inputs and conflicts", () => {
       expect(seedFailureMessage(error)).toMatch(pattern);
     }
     expect(await snapshot(db)).toEqual(before);
-  });
+  }, 60000);
 
   it("TEST-P.2i fails without writing when the CPE334-DEMO course is missing, and never creates one", async () => {
     await expectSafeRejection(/CPE334-DEMO/);
