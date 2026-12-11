@@ -1,6 +1,6 @@
 # Feature Inventory
 
-**Product:** Course Project Management System · **Baseline:** [SRS v0.4](srs.md) · **Issues:** #2, #87 · **Status date:** 2026-12-10 (Final release `v1.0.0` = `main` `c8bc768`, deployed and UAT-tested; DF-07 and NFR-09 PASS on 10 Dec; Sprint 1 accepted as `v0.3.0`, Sprint 2 as `v0.5.0`)
+**Product:** Course Project Management System · **Baseline:** [SRS v0.4](srs.md) · **Issues:** #2, #87 · **Status date:** 2026-12-11 (Final release `v1.0.0` = `main` `c8bc768`, deployed and UAT-tested; DF-07, NFR-09 and the SR-01 audit (14/14 controlled scenarios) PASS on 10 Dec; the NFR-08 walkthrough not met on `v1.0.0`; Sprint 1 accepted as `v0.3.0`, Sprint 2 as `v0.5.0`)
 
 | Version | Date | Author | Reviewer | Change |
 |---|---|---|---|---|
@@ -14,6 +14,7 @@
 | 0.8 | 2026-12-03 | @Nuggetkub | @Earth2509 | D-17 resolved on `staging/sprint-3` (#131; R-131) |
 | 0.9 | 2026-12-10 | @Nuggetkub | @Earth2509 | F-11 phase 2, F-12 and F-13 accepted on `v1.0.0` (deployed checks DF-03 to DF-05 and the Final UAT, 3–4 Dec) |
 | 0.10 | 2026-12-10 | @Nuggetkub | @Earth2509 | F-07 to F-10 cite their Final UAT re-tests; F-12 AC-12.4 (NFR-09) PASS; SR-01 to SR-03 status brought up to `v1.0.0` (R-S7). The SR-01 audit and the NFR-08 walkthrough stay planned |
+| 0.11 | 2026-12-11 | @Nuggetkub | @Earth2509 | SR-01: the audit PASS on 14/14 controlled scenarios on `v1.0.0` (R-S8), a sample; NFR-10 partly verified (the empty history has no direct check). SR-02: the NFR-08 walkthrough not met on `v1.0.0` (D-18) or staging `d92844f` (D-19); PASS for the patched candidate only |
 
 Feature IDs are stable: a feature keeps its ID even if it moves sprint. Each feature has one GitHub
 Issue and a contract in `docs/sprints/sprint-N/`, reviewed and merged before any of its tests or code.
@@ -50,8 +51,8 @@ Cross-cutting qualities that no single feature owns are assigned to a named **sy
 
 | ID | Responsibility | Requirements | Established | Verified | Issue | Status (25 Nov) |
 |---|---|---|---|---|---|---|
-| SR-01 | API error and UI feedback conventions — one JSON error shape, no stack traces or SQL; every form shows field and server errors, every list shows loading and empty states. Each feature verifies its own forms/lists (NFR-10 ACs); SR-01 owns the Sprint 3 audit of all of them | NFR-05, NFR-10 | 1 (scaffold + F-01) | Each feature's API and E2E tests (1, 2); Sprint 3 E2E audit of every form and list | #5, #6 | Per-feature checks pass (R-S2, R-94, R-114, R-122, R-131; released in `v1.0.0`, R-S6); the all-forms audit on `v1.0.0` is **planned** (@Earth2509) |
-| SR-02 | Configuration, secrets and reproducible setup — all settings from env, `.env.example`, README setup, no secrets in repo or client bundle | NFR-08, NFR-12 | 1 (scaffold #5) | Teammate walkthrough (1); Docker (2); CI secret scan (2) | #5, #16, #17 | CI secret scan on every PR and before every deploy (D-09 resolved, released in `v1.0.0`; #109); manual TEST-SR2.1 re-run 28 Nov found D-15, fixed by #121 (R-121). The NFR-08 walkthrough on `v1.0.0` is **planned** (@Earth2509) |
+| SR-01 | API error and UI feedback conventions — one JSON error shape, no stack traces or SQL; every form shows field and server errors, every list shows loading and empty states. Each feature verifies its own forms/lists (NFR-10 ACs); SR-01 owns the Sprint 3 audit of all of them | NFR-05, NFR-10 | 1 (scaffold + F-01) | Each feature's API and E2E tests (1, 2); Sprint 3 E2E audit of every form and list | #5, #6 | Per-feature checks pass (R-S2, R-94, R-114, R-122, R-131; released in `v1.0.0`, R-S6); the audit on `v1.0.0` **PASS** on 14/14 controlled scenarios (@Earth2509, 10 Dec, R-S8), a sample, not every form and list. The empty history (AC-09.8) has no direct check, so NFR-10 is partly verified |
+| SR-02 | Configuration, secrets and reproducible setup — all settings from env, `.env.example`, README setup, no secrets in repo or client bundle | NFR-08, NFR-12 | 1 (scaffold #5) | Teammate walkthrough (1); Docker (2); CI secret scan (2) | #5, #16, #17 | CI secret scan on every PR and before every deploy (D-09 resolved, released in `v1.0.0`; #109); manual TEST-SR2.1 re-run 28 Nov found D-15, fixed by #121 (R-121). The NFR-08 walkthrough (@Earth2509, R-S8) **failed** on `v1.0.0` (D-18, fixed by #142) and on staging `d92844f` (D-19, fix in #143), both in the test setup; PASS in 9:30.61 for the patched candidate only. #143 (D-19) is not merged before 13 Dec, so there is no unpatched staging re-run |
 | SR-03 | Delivery pipeline and cloud deployment — Docker image, CI required check on `main` + `staging/**`, Cloud Run + Cloud SQL, persistence and rollback (DEC-11, DEC-12) | NFR-07, NFR-09, NFR-11 | 2 (Lab 5) | Lab 5 evidence (2); performance script (3) | #15–#24 | Deployed `v1.0.0` (`cpms-00011-v5m`, deploy run 47093893588); required CI check on every PR; NFR-07 PASS (DF-07) and NFR-09 PASS (TEST-12.4p), both on 10 Dec (R-S7) |
 
 ## Dependency order
