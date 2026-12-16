@@ -1,6 +1,6 @@
 # AI-Use Declaration
 
-Both students used AI coding assistants. AI-assisted changes integrated into staging followed the team's review process: a contract first, tests run locally against disposable schemas, and review by the other student. Two cases differ, as recorded in contributions.md: #69 (the Lab 6 controlled-defect build) was merged without its own approval, and its commit reached staging through the approved #71; #143, the co-authored D-19 patch, was reviewed and tested but was not approved or merged. Test results quoted in this project come from commands actually run, not from an assistant's claim.
+Both students used AI coding assistants. AI-assisted changes integrated into staging followed the team's review process: a contract first, tests run locally against disposable schemas, and review by the other student. Two cases differ, as recorded in contributions.md: #69 (the Lab 6 controlled-defect build) was merged without its own approval, and its commit reached staging through the approved #71; #143, the co-authored D-19 patch, was not approved or merged before 13 Dec; @Earth2509 approved and merged it on 16 Dec and [noted on the PR](https://github.com/Nuggetkub/cpe334-course-project-management-system/pull/143#issuecomment-7766430841) that, as its co-author, his approval is not an independent review. The independent check is @Nuggetkub's RED/GREEN test run. Test results quoted in this project come from commands actually run, not from an assistant's claim.
 
 | Date | Tool | Task assisted | Verified by |
 |---|---|---|---|
