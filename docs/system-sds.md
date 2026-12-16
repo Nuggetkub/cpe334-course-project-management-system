@@ -6,7 +6,7 @@ This document describes the system design. The [SRS](srs.md) defines required be
 
 **What is built (10 Dec 2026):**
 - **Released on `main`** (`v1.0.0`, `c8bc768`, deployed revision `cpms-00011-v5m`): F-01 to F-13, CR-01 and CR-02. Sprint 1 was accepted as `v0.3.0`, Sprint 2 as `v0.5.0` (`2fde19e`), and F-11 phase 1 was released in `v0.6.0` (`6464f87`).
-- **Planned after the Final submission:** CR-03 UI polish (#135) as `v1.1.0`. It changes presentation only, not this design.
+- **After the Final submission:** CR-03 UI polish (#135), merged to staging in #147 (16 Dec), ships in `v1.1.0`. It changes presentation only, not this design.
 
 ## Architecture and enforcement
 
