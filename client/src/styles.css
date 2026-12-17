@@ -1,29 +1,75 @@
 :root {
-  --bg: #f3f6fb;
+  color-scheme: light;
+  --bg: #f1f5f9;
   --surface: #ffffff;
-  --surface-tint: #eef3fb;
-  --text: #18263c;
-  --muted: #50617a;
-  --border: #d6dfeb;
+  --surface-tint: #e9eff6;
+  --text: #142235;
+  --muted: #465b72;
+  --border: #d1dbe6;
   --control-border: #7788a0;
-  --accent: #204fb5;
-  --accent-hover: #163b91;
-  --accent-bg: #e8efff;
-  --focus: #2054ba;
+  --accent: #194ca8;
+  --accent-hover: #153b85;
+  --accent-bg: #e3edff;
+  --on-accent: #fff;
+  --focus: #1d5ac4;
   --danger: #b42318;
   --danger-bg: #fef3f2;
-  --radius: 12px;
-  --shadow: 0 4px 16px rgb(24 38 60 / 6%);
-  --gutter: clamp(16px, 4vw, 40px);
+  --success: #15613f;
+  --success-bg: #e7f5ed;
+  --warning: #74440a;
+  --warning-bg: #fff1d8;
+  --sidebar: #142b49;
+  --sidebar-text: #f0f6ff;
+  --sidebar-muted: #bfd0e4;
+  --sidebar-active: #29496d;
+  --sidebar-border: #496480;
+  --sidebar-focus: #a8d0ff;
+  --radius: 16px;
+  --shadow: 0 4px 16px rgb(24 38 60 / 7%), 0 1px 2px rgb(24 38 60 / 5%);
+  --gutter: clamp(16px, 3vw, 40px);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
 }
 
+/* Theme follows the OS/browser preference; no storage, new dependency or JS state. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #101b2a;
+    --surface: #1b293b;
+    --surface-tint: #26374b;
+    --text: #f0f5fc;
+    --muted: #bdcce0;
+    --border: #40536a;
+    --control-border: #8297b1;
+    --accent: #a9cafd;
+    --accent-hover: #c9dfff;
+    --accent-bg: #2b466a;
+    --on-accent: #10233d;
+    --focus: #9dc5ff;
+    --danger: #ffb2a9;
+    --danger-bg: #422a30;
+    --success: #a4e5bf;
+    --success-bg: #193d33;
+    --warning: #ffda96;
+    --warning-bg: #46371d;
+    --sidebar: #0c1624;
+    --sidebar-active: #304b70;
+    --sidebar-border: #43576e;
+    --shadow: 0 4px 16px rgb(0 0 0 / 20%);
+  }
+}
+
 body {
   margin: 0;
+  min-width: 0;
+  min-height: 100vh;
 }
+
+a { color: var(--accent); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+a:hover { color: var(--accent-hover); }
 
 .muted {
   color: var(--muted);
@@ -36,10 +82,29 @@ body {
   padding: clamp(20px, 5vw, 36px);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-top: 4px solid var(--accent);
+  border-top: 5px solid var(--accent);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
+
+body:has(.login) {
+  display: flow-root;
+  background: radial-gradient(ellipse at 15% 15%, var(--accent-bg), transparent 55%), var(--bg);
+}
+
+.login-mark, .brand-mark {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.login-mark { width: 56px; height: 56px; margin-bottom: 20px; }
+.login-mark svg { width: 29px; height: 29px; }
+.login > .muted { margin: 8px 0 20px; }
 
 .login h1 {
   margin: 0;
@@ -65,11 +130,14 @@ label {
   min-height: 44px;
   padding: 9px 12px;
   border: 1px solid var(--control-border);
-  border-radius: 6px;
+  border-radius: 9px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
 }
+
+:where(input:not([type="checkbox"], [type="radio"]), select, textarea):hover:not(:disabled) { border-color: var(--accent); }
+:where(input:not([type="checkbox"], [type="radio"]), select, textarea):focus { border-color: var(--accent); }
 
 :is(input, select, textarea)[aria-invalid="true"] {
   border-color: var(--danger);
@@ -85,14 +153,19 @@ button {
   max-width: 100%;
   padding: 9px 15px;
   border: 1px solid var(--accent);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font: inherit;
   font-weight: 600;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
+
+.button-secondary:not(:disabled) { color: var(--accent); background: var(--surface); border-color: var(--control-border); }
+.button-secondary:hover:not(:disabled) { background: var(--accent-bg); color: var(--accent-hover); }
+.button-danger:not(:disabled) { color: var(--danger); background: var(--danger-bg); border-color: var(--danger); }
+.button-danger:hover:not(:disabled) { color: var(--text); background: var(--surface-tint); border-color: var(--danger); }
 
 button:hover:not(:disabled) {
   border-color: var(--accent-hover);
@@ -130,15 +203,23 @@ button:disabled {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  padding: 12px max(var(--gutter), calc((100% - 80rem) / 2));
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  padding: 16px var(--gutter);
+  background: var(--sidebar);
+  color: var(--sidebar-text);
+  border-bottom: 1px solid var(--sidebar-border);
 }
 
 .brand {
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 750;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
+.brand-mark { background: var(--sidebar-active); color: var(--sidebar-text); }
+.nav-icon { width: 20px; height: 20px; flex: 0 0 20px; }
+.brand-mark .nav-icon { width: 24px; height: 24px; }
 
 .topbar nav {
   display: flex;
@@ -152,45 +233,74 @@ button:disabled {
   display: inline-flex;
   box-sizing: border-box;
   align-items: center;
+  gap: 9px;
   min-height: 44px;
   padding: 6px 10px;
   border-radius: 8px;
-  color: var(--accent);
+  color: var(--sidebar-text);
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .topbar nav a:is(.active, :hover) {
-  background: var(--accent-bg);
+  background: var(--sidebar-active);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
 .topbar nav a.active {
   font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--sidebar-focus);
 }
 
 .topbar .who {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
   overflow-wrap: anywhere;
+}
+.topbar .muted { color: var(--sidebar-muted); }
+.topbar :focus-visible { outline-color: var(--sidebar-focus); }
+.account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
+.account-actions .who { flex: 1 1 9rem; }
+.account-actions button { background: transparent; border-color: var(--sidebar-border); color: var(--sidebar-text); }
+.account-actions button:hover:not(:disabled) { background: var(--sidebar-active); border-color: var(--sidebar-focus); }
+
+/* Desktop sidebar; on narrow screens the same links and controls remain in normal document flow. */
+@media (min-width: 980px) {
+  .app-layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); min-height: 100vh; }
+  .topbar { box-sizing: border-box; position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 28px; padding: 26px 18px; min-width: 0; border-bottom: 0; border-inline-end: 1px solid var(--sidebar-border); }
+  .topbar nav { flex-direction: column; flex: 0 0 auto; gap: 7px; }
+  .topbar nav a { padding: 10px 13px; }
+  .account-actions { margin-top: auto; border-top: 1px solid var(--sidebar-border); padding-top: 18px; align-items: stretch; flex-direction: column; }
+  .account-actions .who { flex-basis: auto; }
 }
 
 .content {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   max-width: 80rem;
   margin-inline: auto;
   padding: clamp(20px, 4vw, 36px) var(--gutter);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
 }
 
 :is(.progress, .milestones, .overview) {
   overflow-wrap: anywhere;
 }
 
-:is(.progress, .milestones, .overview) > h2 {
+:is(.progress, .milestones, .overview, .team-page, .home-panel) > h2 {
   margin: 0 0 0.85rem;
   font-size: clamp(1.55rem, 3vw, 2rem);
   line-height: 1.2;
+  letter-spacing: -0.025em;
+  padding-block-end: 14px;
+  border-bottom: 2px solid var(--border);
 }
 
-:is(.progress, .milestones, .overview) p[role="status"] {
+:is(.progress, .milestones, .overview, .team-page) p[role="status"] {
   padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -198,7 +308,7 @@ button:disabled {
   color: var(--muted);
 }
 
-:is(.progress, .milestones, .overview) p[role="alert"]:not(.field-error, .banner) {
+:is(.progress, .milestones, .overview, .team-page, .content) p[role="alert"]:not(.field-error, .banner) {
   padding: 10px 14px;
   border-inline-start: 3px solid var(--danger);
   border-radius: 8px;
@@ -219,10 +329,13 @@ textarea { min-height: 100px; resize: vertical; }
 .feedback-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 4px; }
 .badges, nav[aria-label="Milestone pages"] { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .badges span { padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-tint); font-size: 0.9rem; font-weight: 600; }
+.badges [data-tone="success"] { background: var(--success-bg); color: var(--success); border-color: var(--success); }
+.badges [data-tone="warning"] { background: var(--warning-bg); color: var(--warning); border-color: var(--warning); }
+.badges [data-tone="danger"] { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 /* F-11 progress board: a table on wide screens, stacked labelled rows on narrow ones. */
-.progress-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); margin: 16px 0; box-shadow: var(--shadow); }
+.progress-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); margin: 16px 0; box-shadow: var(--shadow); }
 .progress-table th, .progress-table td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .progress-table th { background: var(--surface-tint); }
 .progress-table th:first-child { border-start-start-radius: calc(var(--radius) - 1px); }
@@ -230,7 +343,23 @@ textarea { min-height: 100px; resize: vertical; }
 .progress-table tbody tr:last-child td { border-bottom: 0; }
 /* anywhere (unlike break-word) also lowers the cell's min-content width, so a long title wraps in the table. */
 .progress-table td { overflow-wrap: anywhere; }
-.badge-late { display: inline-block; padding: 2px 8px; border: 1px solid #e8c77a; border-radius: 999px; background: #fff5dc; color: #693e03; font-weight: 600; }
+.badge-late { display: inline-block; padding: 2px 8px; border: 1px solid var(--warning); border-radius: 999px; background: var(--warning-bg); color: var(--warning); font-weight: 600; }
+.progress-table tbody tr:hover { background: var(--surface-tint); }
+.progress-table th { color: var(--muted); font-size: .88rem; font-weight: 700; }
+.progress .progress-table th:nth-child(1) { width: 24%; }
+.progress .progress-table th:nth-child(2) { width: 16%; }
+.progress .progress-table th:nth-child(3) { width: 11%; }
+.progress .progress-table th:nth-child(4) { width: 13%; }
+.progress .progress-table th:nth-child(5) { width: 12%; }
+.progress .progress-table th:nth-child(6) { width: 14%; }
+.progress .progress-table th:nth-child(7) { width: 10%; }
+.overview .progress-table th:nth-child(1) { width: 14%; }
+.overview .progress-table th:nth-child(2) { width: 27%; }
+.overview .progress-table th:nth-child(3) { width: 17%; }
+.overview .progress-table th:nth-child(4) { width: 11%; }
+.overview .progress-table th:nth-child(5) { width: 15%; }
+.overview .progress-table th:nth-child(6) { width: 16%; }
+.progress-table th { box-sizing: border-box; }
 nav[aria-label="Progress pages"], nav[aria-label="Overview pages"] { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 /* F-12 overview filters: the board's table styles are reused for the rows. */
 .overview-filters { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-block: 12px; padding: clamp(14px, 3vw, 20px); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
@@ -243,9 +372,14 @@ nav[aria-label="Progress pages"], nav[aria-label="Overview pages"] { display: fl
 @media (max-width: 680px) {
   .topbar .brand, .topbar nav { flex-basis: 100%; }
   .topbar .who { flex: 1 1 0; }
+  .account-actions { flex: 1 1 100%; }
   .overview-filters { align-items: stretch; }
   .overview-filters > :is(label, fieldset) { flex: 1 1 100%; }
   .overview-filters select { flex: 1 1 auto; }
+}
+/* Respond to the available content width, not just the viewport: the desktop
+   sidebar also reduces space for tables on medium-width windows. */
+@container (max-width: 820px) {
   .progress-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .progress-table, .progress-table tbody { display: block; }
   .progress-table { border: 0; background: transparent; box-shadow: none; }
@@ -262,3 +396,52 @@ nav[aria-label="Progress pages"], nav[aria-label="Overview pages"] { display: fl
 .team-controls select[aria-invalid="true"] { border-color: var(--danger); }
 .team-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .team-page { overflow-wrap: anywhere; }
+.empty-state { padding: 18px 16px; border: 1px dashed var(--control-border); background: var(--surface); border-radius: var(--radius); color: var(--muted); }
+
+/* Unified surfaces for the home/team/detail views that were previously unstyled. */
+:is(.home-panel, .team-summary, .submission, .feedback, .grade, .team-card-list > li, .team-controls) {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 24px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.home-panel { max-width: 56rem; border-top: 4px solid var(--accent); }
+.team-summary { max-width: 52rem; }
+.team-summary > h3, .submission > h4, .feedback > h3, .grade > h3 { margin-top: 0; }
+.team-page h3, .milestones h3, .progress h3 { letter-spacing: -.015em; }
+.team-card-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 16px; }
+.team-card-list > li { display: grid; align-content: start; gap: 8px; line-height: 1.75; border-inline-start: 4px solid var(--accent); }
+.team-card-title { font-size: 1.1rem; font-weight: 700; }
+.team-card-action { display: inline-block; }
+.roster-list { list-style: none; padding: 0; margin: 12px 0 20px; }
+.roster-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 14px; background: var(--surface-tint); border: 1px solid var(--border); border-radius: 9px; margin-block: 8px; }
+.roster-actions button { margin-inline-start: auto; }
+.team-controls { max-width: 36rem; }
+.team-controls.card { padding: clamp(16px, 3vw, 24px); border-radius: var(--radius); }
+.submission, .feedback, .grade { margin-block: 18px; }
+.grade-score { font-size: clamp(1.5rem, 4vw, 2.15rem); font-weight: 750; color: var(--accent); font-variant-numeric: tabular-nums; margin-block: 10px; }
+.grade .milestone-form, .feedback .milestone-form { box-shadow: none; background: var(--surface-tint); }
+.milestone-form h3 { margin-top: 0; }
+.milestone-form :is(input, select, textarea) { width: 100%; }
+.milestone-form fieldset > button { align-self: flex-start; }
+.feedback-list li { border-inline-start: 3px solid var(--accent); background: var(--surface-tint); border-radius: 8px; padding: 12px 14px; }
+.milestone-description, .feedback-text { overflow-wrap: anywhere; }
+.content > section > a:first-child { display: inline-flex; align-items: center; min-height: 44px; margin-block-end: 8px; }
+.content > section > :is(label, select) { margin-inline-end: 10px; }
+.content > section > :is(p, select) { max-width: 100%; }
+nav:is([aria-label="Milestone pages"], [aria-label="Progress pages"], [aria-label="Overview pages"]), .team-pages { padding-block: 12px; }
+nav:is([aria-label="Milestone pages"], [aria-label="Progress pages"], [aria-label="Overview pages"]) button:not(:disabled), .team-pages button:not(:disabled) { background: var(--surface); border-color: var(--control-border); color: var(--accent); }
+nav:is([aria-label="Milestone pages"], [aria-label="Progress pages"], [aria-label="Overview pages"]) button:hover:not(:disabled), .team-pages button:hover:not(:disabled) { background: var(--accent-bg); }
+@media (max-width: 680px) {
+  .milestone-form fieldset > button { align-self: stretch; }
+  .team-controls { width: 100%; }
+  .team-page .roster-actions button { margin-inline-start: 0; }
+  .topbar nav a { flex-direction: column; justify-content: center; gap: 4px; padding: 7px 4px; font-size: .88rem; text-align: center; }
+  .topbar nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a, input, select, textarea) { transition: background-color .14s ease, border-color .14s ease, color .14s ease; }
+}

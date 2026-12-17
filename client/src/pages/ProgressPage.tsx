@@ -39,7 +39,7 @@ function ProgressTable({ teamId }: { teamId: number }) {
   const { team, rows, total, pageSize } = load.data;
   return <>
     <h3>{team.name}</h3>
-    {!rows.length ? <p>No milestones yet</p> : <table className="progress-table" aria-label={`Progress for ${team.name}`}>
+    {!rows.length ? <p className="empty-state">No milestones yet</p> : <table className="progress-table" aria-label={`Progress for ${team.name}`}>
       <thead><tr>{COLUMNS.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
       <tbody>{rows.map((r) => <tr key={r.milestoneId}>
         <td data-label={COLUMNS[0]}><Link to={`/milestones/${r.milestoneId}`}>{r.title}</Link></td>
