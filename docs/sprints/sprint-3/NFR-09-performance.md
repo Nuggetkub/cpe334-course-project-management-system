@@ -10,6 +10,7 @@
 | 0.2 | 2026-11-28 | @Nuggetkub | @Earth2509 | #118 review: the seed checks every reserved row before writing and aborts on any conflict, all in one transaction (§2); the script checks the exact 20 Perf teams, 200 submissions and 60 feedback entries before timing (§3); TEST-P.2i and TEST-P.4i add the conflict and wrong-workload cases |
 | 0.3 | 2026-11-28 | @Nuggetkub | @Earth2509 | RED details: Student names, the median rule, the report date format and the module files (§2, §3) |
 | 0.4 | 2026-11-28 | @Nuggetkub | @Earth2509 | #119 review: the JSON keeps the raw times; Markdown and the console truncate to 0.1 ms, so a passing p95 never shows as 500 (§3). New AC-P.5 / TEST-P.5u: a scripted server and clock check the 499.96 ms and 500 ms cases, 5 + 50 requests per endpoint, and a non-200 while timing |
+| 0.5 | 2026-12-10 | @Nuggetkub | @Earth2509 | §6: TEST-12.4p run on the deployed `v1.0.0`, PASS ([report](nfr09-report-v1.0.0.md), R-S7) |
 
 ## 1. What is measured
 
@@ -98,4 +99,4 @@ The seed writes to the live database, so it runs **once, by @Nuggetkub**, after 
 
 - [x] Contract approved by @Earth2509 (#118).
 - [x] RED, then GREEN; CI and review; merged into `staging/sprint-3` (#119 → `b0aebe3`).
-- [ ] After `v1.0.0`: the seed run and TEST-12.4p by @Nuggetkub; the report on #87; NFR-09 and AC-12.4 updated in `traceability.md`.
+- [x] After `v1.0.0`: the seed run and TEST-12.4p by @Nuggetkub; the report on #87; NFR-09 and AC-12.4 updated in `traceability.md`. Done 10 Dec: PASS, p95 E1 62.4 ms, E2 51.4 ms, E3 275.4 ms; cold start 2951.4 ms ([report](nfr09-report-v1.0.0.md), R-S7).
