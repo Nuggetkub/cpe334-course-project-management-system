@@ -121,15 +121,15 @@ function TeamManagement({ id }: { id: string }) {
         {error && !error.field && <p role="alert">{error.message}</p>}
         {team && <>
           <h3>Members</h3>
-          {team.members.length ? <ul>{team.members.map((member) => (
+          {team.members.length ? <ul className="roster-list roster-actions">{team.members.map((member) => (
             <li key={member.id}>{member.name}{" "}
-              <button type="button" disabled={pending} onClick={() => setConfirm(member)}>Remove {member.name}</button>
+              <button className="button-danger" type="button" disabled={pending} onClick={() => setConfirm(member)}>Remove {member.name}</button>
             </li>
-          ))}</ul> : <p>No members listed</p>}
+          ))}</ul> : <p className="empty-state">No members listed</p>}
           {confirm && <div className="team-controls" role="group" aria-label="Confirm member removal">
             <p>Remove {confirm.name} from this team?</p>
-            <button type="button" onClick={() => void changeMember("DELETE", confirm.id)}>Confirm removal</button>{" "}
-            <button type="button" onClick={() => setConfirm(undefined)}>Cancel</button>
+            <button className="button-danger" type="button" onClick={() => void changeMember("DELETE", confirm.id)}>Confirm removal</button>{" "}
+            <button className="button-secondary" type="button" onClick={() => setConfirm(undefined)}>Cancel</button>
           </div>}
         </>}
         <h3>Add a student</h3>
@@ -152,7 +152,7 @@ function TeamManagement({ id }: { id: string }) {
         </>}
         {error?.refresh && <button type="button" onClick={() => { setError(undefined); setSelected(""); candidates.reload(); }}>Refresh candidates</button>}
         {options && <>
-          {options.students.length === 0 ? <p>No available students found</p> : <form className="team-controls" onSubmit={(event) => {
+          {options.students.length === 0 ? <p className="empty-state">No available students found</p> : <form className="team-controls" onSubmit={(event) => {
             event.preventDefault();
             if (team && options.students.some(({ id }) => String(id) === selected)) void changeMember("POST", Number(selected));
           }}>
