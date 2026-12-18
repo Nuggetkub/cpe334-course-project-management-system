@@ -22,8 +22,8 @@ export function MilestoneFields({ milestone }: { milestone: Milestone }) {
     {milestone.description && <p className="milestone-description">{milestone.description}</p>}
     <p>Due <time dateTime={milestone.dueAt}>{formatBangkok(milestone.dueAt)}</time></p>
     {milestone.lateUntil && <p>{`Late until ${formatBangkok(milestone.lateUntil)}`}</p>}
-    <p className="badges"><span>Window: {milestone.window === "OPEN" ? "Open" : milestone.window === "LATE" ? "Late window" : "Closed"}</span>
-      <span>Team status: {milestone.teamStatus === "LATE" ? "Late" : milestone.teamStatus === "SUBMITTED" ? "Submitted" : milestone.teamStatus === "OVERDUE" ? "Overdue" : "Not submitted"}</span></p>
+    <p className="badges"><span data-tone={milestone.window === "OPEN" ? "success" : milestone.window === "LATE" ? "warning" : "neutral"}>Window: {milestone.window === "OPEN" ? "Open" : milestone.window === "LATE" ? "Late window" : "Closed"}</span>
+      <span data-tone={milestone.teamStatus === "SUBMITTED" ? "success" : milestone.teamStatus === "LATE" ? "warning" : milestone.teamStatus === "OVERDUE" ? "danger" : "neutral"}>Team status: {milestone.teamStatus === "LATE" ? "Late" : milestone.teamStatus === "SUBMITTED" ? "Submitted" : milestone.teamStatus === "OVERDUE" ? "Overdue" : "Not submitted"}</span></p>
   </>;
 }
 
@@ -95,7 +95,7 @@ function TeamMilestones({ teamId, canCreate }: { teamId: string; canCreate: bool
     {load.kind === "missing" && <p role="alert">Team not found.</p>}
     {load.kind === "error" && <><p role="alert">Could not load milestones. Please try again.</p><button type="button" onClick={() => setAttempt((n) => n + 1)}>Retry</button></>}
     {load.kind === "ready" && <>
-      {!load.data.milestones.length ? <p>No milestones yet</p> : <ul className="milestone-list">{load.data.milestones.map((m) => <li key={m.id}>
+      {!load.data.milestones.length ? <p className="empty-state">No milestones yet</p> : <ul className="milestone-list">{load.data.milestones.map((m) => <li key={m.id}>
         <h3><Link to={`/milestones/${m.id}`}>{m.title}</Link></h3><MilestoneFields milestone={m} />
       </li>)}</ul>}
       <nav aria-label="Milestone pages"><button type="button" disabled={page <= 1} onClick={() => changePage(page - 1)}>Previous</button>
@@ -124,7 +124,7 @@ function DiscoverMilestones({ supervisor }: { supervisor: boolean }) {
   }, [supervisor, attempt]);
   if (load.kind === "loading") return <p role="status">Loading teams…</p>;
   if (load.kind !== "ready") return <><p role="alert">Could not load teams. Please try again.</p><button type="button" onClick={() => setAttempt((n) => n + 1)}>Retry</button></>;
-  if (!load.data.length) return <p>{supervisor ? "No teams assigned yet" : "You are not assigned to a team yet"}</p>;
+  if (!load.data.length) return <p className="empty-state">{supervisor ? "No teams assigned yet" : "You are not assigned to a team yet"}</p>;
   return <>
     {supervisor ? <><label htmlFor="milestone-team">Team</label><select id="milestone-team" value={selected} onChange={(e) => setSelected(e.target.value)}>
       {load.data.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}</select></> : <h3>{load.data[0].name}</h3>}
