@@ -4,6 +4,8 @@ The refreshed CPMS client preserves role-specific navigation, routes, labels, AP
 
 ## Visual regression
 
+The 18 visual checks below run separately, by hand, with `playwright.ui.config.ts`. They are **not** part of the required `test-and-docker` CI workflow, so a green CI run says nothing about them. They are also separate from the 19 Playwright E2E checks in `e2e/` (`npm run e2e`, `playwright.config.ts`): those use the real API and PostgreSQL and are also run locally rather than in `test-and-docker`, while these 18 use synthetic fixtures only.
+
 From a repository checkout, install the committed dependencies and build the client with an empty `VITE_API_URL` (the production same-origin API setting). Install Playwright Chromium if not already available, then run the separate UI configuration:
 
 ```sh
