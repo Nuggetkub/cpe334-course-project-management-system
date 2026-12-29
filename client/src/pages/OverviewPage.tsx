@@ -164,7 +164,7 @@ function OverviewContent() {
       <button type="button" onClick={() => update({ team: null })}>Show all my teams</button></>}
     {load.kind === "ready" && <>
       {!load.data.rows.length
-        ? <p>{filtered ? "Nothing matches these filters" : "No milestones yet"}</p>
+        ? <p className="empty-state">{filtered ? "Nothing matches these filters" : "No milestones yet"}</p>
         : <table className="progress-table" aria-label="Supervisor overview">
           <thead><tr>{COLUMNS.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
           <tbody>{load.data.rows.map((r) => <tr key={r.milestoneId}>

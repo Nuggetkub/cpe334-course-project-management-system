@@ -44,7 +44,7 @@ function validate(title: string, description: string, link: string) {
 
 function SubmissionView({ submission }: { submission: Submission }) {
   return <article className="submission">
-    <p className="badges"><span>{`Version ${submission.version}`}</span>{submission.late && <span>Late</span>}</p>
+    <p className="badges"><span>{`Version ${submission.version}`}</span>{submission.late && <span data-tone="warning">Late</span>}</p>
     <h4>{submission.title}</h4>
     {submission.description && <p className="milestone-description">{submission.description}</p>}
     <p>{isWebLink(submission.link)
@@ -166,7 +166,7 @@ function FeedbackSection({ submissionId, canWrite }: { submissionId: number; can
     <h3>Feedback</h3>
     {load.kind === "loading" && <p role="status">Loading feedback…</p>}
     {load.kind === "error" && <><p role="alert">Could not load feedback.</p><button type="button" onClick={() => setAttempt((n) => n + 1)}>Retry</button></>}
-    {load.kind === "ready" && (load.feedback.length === 0 ? <p>No feedback yet</p> : <ul className="feedback-list">
+    {load.kind === "ready" && (load.feedback.length === 0 ? <p className="empty-state">No feedback yet</p> : <ul className="feedback-list">
       {load.feedback.map((item) => <li key={item.id}>
         <p className="feedback-text">{item.text}</p>
         <p className="muted">{`${item.author.name} on ${formatBangkok(item.createdAt)} · version ${item.version}`}</p>
@@ -244,7 +244,7 @@ export function MilestonePage() {
           <SubmissionView submission={submission} />
           <FeedbackSection submissionId={submission.id} canWrite={supervisor} />
         </> : <>
-          <p>Not submitted yet</p>
+          <p className="empty-state">Not submitted yet</p>
           {!milestone.closedAt && milestone.window === "CLOSED" && <p>The deadline has passed.</p>}
         </>}
         {student && milestone.window === "LATE" && <p>Submissions now are marked Late.</p>}

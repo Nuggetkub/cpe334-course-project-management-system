@@ -12,7 +12,7 @@ import { OverviewPage } from "./pages/OverviewPage";
 // Placeholder for screens outside the team-view increment.
 function Placeholder({ title }: { title: string }) {
   return (
-    <section>
+    <section className="home-panel">
       <h2>{title}</h2>
       <p className="muted">Coming in a later Sprint 1 feature.</p>
     </section>

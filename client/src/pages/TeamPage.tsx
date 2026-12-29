@@ -27,8 +27,8 @@ async function loadTeams(role: Role): Promise<Result> {
 
 function Names({ entries, empty }: { entries: Summary[]; empty: string }) {
   return entries.length
-    ? <ul>{entries.map(({ id, name }) => <li key={id}>{name}</li>)}</ul>
-    : <p>{empty}</p>;
+    ? <ul className="roster-list">{entries.map(({ id, name }) => <li key={id}>{name}</li>)}</ul>
+    : <p className="empty-state">{empty}</p>;
 }
 
 function TeamContent({ role }: { role: Role }) {
@@ -58,27 +58,27 @@ function TeamContent({ role }: { role: Role }) {
   if (state.kind === "supervisor") return (
     <>
       {state.teams.length
-        ? <ul>{state.teams.map((team) => (
+        ? <ul className="team-card-list">{state.teams.map((team) => (
           <li key={team.id}>
-            <Link to={`/teams/${team.id}/milestones`}>{team.name}</Link>{" · "}
-            <Link to={`/teams/${team.id}/manage`}>Manage {team.name}</Link>
+            <Link className="team-card-title" to={`/teams/${team.id}/milestones`}>{team.name}</Link>
+            <Link className="team-card-action" to={`/teams/${team.id}/manage`}>Manage {team.name}</Link>
           </li>
         ))}</ul>
-        : <p>No teams assigned yet</p>}
+        : <p className="empty-state">No teams assigned yet</p>}
       <CreateTeamForm />
     </>
   );
-  if (!state.team) return <p>You are not assigned to a team yet</p>;
+  if (!state.team) return <p className="empty-state">You are not assigned to a team yet</p>;
 
   return (
-    <>
+    <div className="team-summary">
       <h3>{state.team.name}</h3>
       <Link to={`/teams/${state.team.id}/milestones`}>View team milestones</Link>
       <h4>Members</h4>
       <Names entries={state.team.members} empty="No members listed" />
       <h4>Assigned supervisors</h4>
       <Names entries={state.team.supervisors} empty="No supervisors assigned yet" />
-    </>
+    </div>
   );
 }
 

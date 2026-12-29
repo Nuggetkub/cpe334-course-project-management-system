@@ -57,6 +57,8 @@ docs/
 
 Prerequisites: **Node.js 24**, and **PostgreSQL 16** — either Docker Desktop (recommended, needed for Lab 5 anyway) or your own install.
 
+For a fresh clone, use `npm ci` separately in `server/`, `client/`, and the repository root (for Playwright). Each directory has a committed `package-lock.json`. The clean install uses the locked dependency tree and fails on a manifest/lockfile mismatch instead of rewriting the lockfile. Resolve intentional dependency changes in a separate reviewed change; do not repair or regenerate lockfiles during the timed NFR-08 walkthrough.
+
 ```bash
 # 1. Database (Docker: throw-away local Postgres on port 5433)
 docker compose up -d db
@@ -64,7 +66,7 @@ docker compose up -d db
 # 2. API
 cd server
 cp .env.example .env          # defaults match docker-compose.yml; edit DATABASE_URL for your own Postgres
-npm install                   # its postinstall step runs `prisma generate`
+npm ci                        # its postinstall step runs `prisma generate`
 npx prisma generate           # safe to repeat; needed if postinstall did not generate the client
 npx prisma migrate deploy     # apply committed migrations
 npm run prisma:seed           # idempotent; safe to re-run
@@ -73,7 +75,7 @@ npm run dev                   # http://localhost:3000/api/health
 # 3. UI (second terminal)
 cd client
 cp .env.example .env
-npm install
+npm ci
 npm run dev                   # http://localhost:5173
 ```
 
@@ -84,7 +86,7 @@ npm run dev                   # http://localhost:5173
 | `npm test` (`server/`) | Vitest + Supertest against an isolated `cpms_test` schema (reset and migrated each run; never touches `public`) |
 | `npm run typecheck` (`server/`) | `tsc` over source and tests |
 | `npm test` (`client/`) | Vitest + Testing Library (jsdom) |
-| `npm install && npm run e2e:install && npm run e2e` (root) | Playwright: resets a separate `cpms_e2e` schema with synthetic journey accounts, starts the API on 3101 and the UI on 4173, then drives Chromium |
+| `npm ci && npm run e2e:install && npm run e2e` (root) | Playwright: resets a separate `cpms_e2e` schema with synthetic journey accounts, starts the API on 3101 and the UI on 4173, then drives Chromium |
 
 ### API endpoints
 

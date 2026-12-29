@@ -52,6 +52,11 @@ export function LoginPage() {
 
   return (
     <main className="login">
+      <span className="login-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+          <path d="M3 5h8v14H3z M13 5h8v14h-8z M7 9h1 M7 13h1 M17 9h1 M17 13h1" />
+        </svg>
+      </span>
       <h1>Sign in</h1>
       <p className="muted">Course Project Management System</p>
       <form onSubmit={handleSubmit} noValidate>
